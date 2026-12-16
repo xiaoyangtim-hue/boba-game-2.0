@@ -88,193 +88,45 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </div></div>
 
 <script>
-// ========== 飲品與配料定義 ==========
 const BASES = {
-  "紅茶":     {c:"#7a2e10", a:.90, pot:"#8d4e2a"},
-  "綠茶":     {c:"#d6b52c", a:.82, pot:"#b9a742"},
-  "四季春":   {c:"#bdb843", a:.80, pot:"#9ca349"},
-  "烏龍":     {c:"#b06a1a", a:.86, pot:"#9c6930"},
-  "冬瓜茶":   {c:"#b85d19", a:.76, pot:"#c77938"},
+  "紅茶": {c:"#7a2e10", a:.90, pot:"#8d4e2a"},
+  "綠茶": {c:"#d6b52c", a:.82, pot:"#b9a742"},
+  "四季春": {c:"#bdb843", a:.80, pot:"#9ca349"},
+  "烏龍": {c:"#b06a1a", a:.86, pot:"#9c6930"},
+  "冬瓜茶": {c:"#b85d19", a:.76, pot:"#c77938"},
   "洛神花茶": {c:"#a8132d", a:.86, pot:"#94273c"},
-  "金萱茶":   {c:"#e2c75a", a:.78, pot:"#cbb35c"},
-  "鐵觀音":   {c:"#69300e", a:.92, pot:"#6e462c"},
+  "金萱茶": {c:"#e2c75a", a:.78, pot:"#cbb35c"},
+  "鐵觀音": {c:"#69300e", a:.92, pot:"#6e462c"},
   "伯爵紅茶": {c:"#8c2b14", a:.90, pot:"#833927"},
-  "抹茶":     {c:"#3b8c32", a:.96, pot:"#497542"},
-  "可可":     {c:"#4a2718", a:.97, pot:"#593c2e"},
+  "抹茶": {c:"#3b8c32", a:.96, pot:"#497542"},
+  "可可": {c:"#4a2718", a:.97, pot:"#593c2e"},
   "芋頭鮮奶": {c:"#b99cd4", a:.97, pot:"#9d86b3"},
   "黑糖鮮奶": {c:"#f3e6d0", a:.96, pot:"#c7a57b"},
   "多多特調": {c:"#f2ebd9", a:.93, pot:"#dcd4c0"}
 };
 const MIXERS = {
-  "鮮奶":   {c:"#f7ecd9", a:.96, pot:"#f4f2ee"},
+  "鮮奶": {c:"#f7ecd9", a:.96, pot:"#f4f2ee"},
   "檸檬汁": {c:"#ede468", a:.75, pot:"#d6d16e"},
   "氣泡水": {c:"#d6f2ff", a:.46, pot:"#b6d8e8"}
 };
 const ALL_LIQ = {...BASES, ...MIXERS};
-const TOPN = [
-  "珍珠","椰果","布丁","檸檬片",
-  "仙草凍","愛玉","寒天","蘆薈",
-  "粉粿","粉條","芋圓","米麻糬",
-  "燕麥","芝士奶蓋"
-];
+const TOPN = ["珍珠","椰果","布丁","檸檬片","仙草凍","愛玉","寒天","蘆薈","粉粿","粉條","芋圓","米麻糬","燕麥","芝士奶蓋"];
 
-// ========== 離線 20 位客人庫（涵蓋直球 / 條件 / 奇葩整活）==========
 const OFFLINE_CUSTOMERS = [
-  // --- 直球點單 (6) ---
-  {
-    name:"趕上班的粉領族", style:"直球",
-    order_text:"我要一杯多多綠，半糖少冰，不要加料，謝謝。",
-    personality:"講話客氣有禮但節奏明快，喜歡精準不拖泥帶水的服務。",
-    secret_preference:"最怕比例跑掉變太甜或沒茶味，希望綠茶與多多酸甜平衡、搖勻好喝。",
-    appearance:{skin:"#f5d3b8",hairColor:"#3b2417",hairStyle:2,outfitStyle:2,outfitColor:"#d98a7c",eyeColor:"#241812",glasses:0}
-  },
-  {
-    name:"放學嘴饞的國中生", style:"直球",
-    order_text:"給我一杯黑糖珍珠鮮奶，正常甜、正常冰，珍珠給我多一點。",
-    personality:"活力滿滿、直率爽朗，拿到大份量珍珠就會開心到眼睛發亮。",
-    secret_preference:"黑糖鮮奶的奶香和黑糖香氣要濃，珍珠只給一份會覺得太小氣，至少兩份以上才過癮。",
-    appearance:{skin:"#edc19c",hairColor:"#1f1916",hairStyle:0,outfitStyle:1,outfitColor:"#3d6b99",eyeColor:"#1e1510",glasses:0}
-  },
-  {
-    name:"路過散步的鄰居姐姐", style:"直球",
-    order_text:"我要冬瓜檸檬，微糖去冰，加愛玉。",
-    personality:"講話溫柔隨和，喜歡清爽古早味，語氣輕鬆像跟熟人聊天。",
-    secret_preference:"冬瓜本身有甜，糖不要亂加太多；一定要有檸檬的酸香和滑溜愛玉才對味。",
-    appearance:{skin:"#f7d7bf",hairColor:"#5c3a24",hairStyle:1,outfitStyle:3,outfitColor:"#8ea885",eyeColor:"#2b1e16",glasses:0}
-  },
-  {
-    name:"品茶派的資深設計師", style:"直球",
-    order_text:"一杯鐵觀音鮮奶茶，無糖少冰，加仙草凍。",
-    personality:"講話簡潔有品味，很在意焙火茶香與奶香的平衡感，不喜歡過甜。",
-    secret_preference:"一滴糖都不行！茶味要夠厚實撐起鮮奶，搭配滑嫩仙草凍最加分。",
-    appearance:{skin:"#edd0b5",hairColor:"#262326",hairStyle:3,outfitStyle:2,outfitColor:"#353842",eyeColor:"#201d24",glasses:2}
-  },
-  {
-    name:"抹茶控大學女生", style:"直球",
-    order_text:"給我抹茶鮮奶，半糖正常冰，加寒天，不要太苦喔。",
-    personality:"講話甜美帶點小期待，愛拍照打卡，很在意漸層外觀與口感。",
-    secret_preference:"純抹茶太多會太苦，需要足夠鮮奶柔化苦韻；寒天脆口低負擔超重要。",
-    appearance:{skin:"#fae0cc",hairColor:"#70452b",hairStyle:6,outfitStyle:3,outfitColor:"#689166",eyeColor:"#2c1e16",glasses:1}
-  },
-  {
-    name:"重度芋頭愛好者", style:"直球",
-    order_text:"我要芋頭鮮奶，微糖少冰，加芋圓，芋頭味越濃越好。",
-    personality:"講話誠懇執著，對芋頭的一切毫無抵抗力，語氣充滿期待。",
-    secret_preference:"芋頭鮮奶是主角，鮮奶可以補一點但不要稀釋掉芋頭濃郁感，芋圓一定要加。",
-    appearance:{skin:"#efd0b4",hairColor:"#432c20",hairStyle:1,outfitStyle:0,outfitColor:"#8e6ea6",eyeColor:"#261914",glasses:0}
-  },
-  // --- 條件點單 (8) ---
-  {
-    name:"剛打完球的高中男生", style:"條件",
-    order_text:"剛打完球快熱死，要酸甜清爽、有嚼勁、冰多一點但不要甜到鎖喉。",
-    personality:"熱血大嗓門、滿頭大汗，講話像在跟球隊兄弟喊話。",
-    secret_preference:"討厭喝奶類覺得運動後很膩；喜歡檸檬或洛神/果茶感，冰塊要夠多（4勺以上），配珍珠/椰果/粉粿/寒天這種有嚼勁的料。",
-    appearance:{skin:"#d99d6e",hairColor:"#1c1714",hairStyle:4,outfitStyle:4,outfitColor:"#d94e34",eyeColor:"#1c1410",glasses:0}
-  },
-  {
-    name:"下午要開會的苦命上班族", style:"條件",
-    order_text:"我下午要開會快睡著了，給我茶味重、能提神的，不要奶，甜一點點就好。",
-    personality:"一臉疲倦又帶點無奈幽默，說話語速偏慢但禮貌。",
-    secret_preference:"咖啡因要足（紅茶、鐵觀音、伯爵、綠茶、烏龍都好），絕不能加鮮奶或奶蓋，微糖提神就好。",
-    appearance:{skin:"#ebcaa9",hairColor:"#2b2420",hairStyle:3,outfitStyle:2,outfitColor:"#4b6278",eyeColor:"#201916",glasses:2}
-  },
-  {
-    name:"剛被主管罵的小資女", style:"條件",
-    order_text:"今天心情超差，想要濃郁療癒、奶味重、可以慢慢咬珍珠的那種，冰塊不要太多。",
-    personality:"語氣委屈小聲，急需一杯高滿足感的飲料來被世界溫柔以待。",
-    secret_preference:"可可、黑糖鮮奶、紅茶拿鐵配大量鮮奶最療癒，珍珠必加，冰塊微冰或少冰以下才不會喝了更冷。",
-    appearance:{skin:"#f5d6be",hairColor:"#573726",hairStyle:1,outfitStyle:1,outfitColor:"#b57282",eyeColor:"#291b14",glasses:0}
-  },
-  {
-    name:"嚴格控卡的健身女孩", style:"條件",
-    order_text:"我在減肥，給我清爽低卡的，完全不要糖，有脆脆的料可以解饞最好。",
-    personality:"邊看菜單邊算熱量，說話既自律又有點嘴饞的可愛糾結。",
-    secret_preference:"糖必須為0，絕對不要奶類、奶蓋、布丁、黑糖、芋頭；愛純茶配寒天/愛玉/蘆薈。",
-    appearance:{skin:"#f2ccb0",hairColor:"#362319",hairStyle:2,outfitStyle:4,outfitColor:"#3f8f83",eyeColor:"#241a14",glasses:0}
-  },
-  {
-    name:"外送跑到中暑的大哥", style:"條件",
-    order_text:"外面太陽曬到我快融化，要酸酸的、冰冰涼涼、喝一口直接降溫的，不要奶。",
-    personality:"嗓門洪亮豪爽，講話直來直往帶點江湖氣，渴到不行。",
-    secret_preference:"必須有酸感（檸檬汁或洛神花茶）、冰塊要多（4勺以上），加奶會直接生氣說越喝越渴。",
-    appearance:{skin:"#cc8d5c",hairColor:"#221d1a",hairStyle:4,outfitStyle:0,outfitColor:"#e0912b",eyeColor:"#1a130e",glasses:0}
-  },
-  {
-    name:"買給阿嬤喝的孝順孫子", style:"條件",
-    order_text:"這杯給我阿嬤喝的，要退火、不要太冰、不要太甜，口感滑順一點。",
-    personality:"溫柔細心，再三交代長輩喝的細節，很怕阿嬤喝了不舒服。",
-    secret_preference:"冬瓜茶、綠茶或青茶最退火；去冰或微冰(0~1)、無糖或微糖(0~1)；加仙草凍或愛玉/粉條滑順好吞，太硬的料不行。",
-    appearance:{skin:"#f1ceb0",hairColor:"#2a201b",hairStyle:0,outfitStyle:3,outfitColor:"#6e859c",eyeColor:"#211914",glasses:1}
-  },
-  {
-    name:"文青系散文作家", style:"條件",
-    order_text:"我想喝花香清雅一點的，微微甜就好，不要奶蓋那種太膩的，茶香要明顯。",
-    personality:"講話慢條斯理又富有詩意，喜歡用微風與花瓣比喻茶湯。",
-    secret_preference:"四季春、金萱茶、伯爵紅茶或洛神花茶都很合適；絕不能加芝士奶蓋或濃重奶類，甜度 1 下最佳。",
-    appearance:{skin:"#f7dcc6",hairColor:"#3b2d26",hairStyle:3,outfitStyle:3,outfitColor:"#8c735b",eyeColor:"#2e211b",glasses:1}
-  },
-  {
-    name:"剛吃完麻辣鍋的吃貨", style:"條件",
-    order_text:"剛吃完麻辣鍋，嘴巴快燒起來，給我甜甜奶奶、能解辣的，冰塊正常，加布丁。",
-    personality:"嘴唇還紅紅的邊哈氣邊點單，講話急切渴望被牛奶拯救。",
-    secret_preference:"鮮奶量要夠（或搭配紅茶/冬瓜/黑糖/多多），一定要冰塊正常(4~5勺)、甜度適中以上(3~5)、一定要加布丁！",
-    appearance:{skin:"#f0c7a8",hairColor:"#4d2c1b",hairStyle:6,outfitStyle:1,outfitColor:"#c94a4a",eyeColor:"#241610",glasses:0}
-  },
-  // --- 奇葩整活／極限測試點單 (6) ---
-  {
-    name:"極限挑戰系直播主", style:"奇葩整活",
-    order_text:"我想挑戰極限，給我一杯純茶加 15 勺冰塊，糖完全不要，我要喝冰山茶。",
-    personality:"亢奮又愛搞節目效果，講話像在對鏡頭喊話，超愛看店員挑戰極限。",
-    secret_preference:"必須是純茶（不能加奶），糖必須為 0，冰塊要真的給到 15 勺左右才算挑戰成功！",
-    appearance:{skin:"#f2ccb0",hairColor:"#b83b2c",hairStyle:0,outfitStyle:1,outfitColor:"#2c2c38",eyeColor:"#241812",glasses:0}
-  },
-  {
-    name:"無敵螞蟻人實驗家", style:"奇葩整活",
-    order_text:"幫我做甜度拉滿的黑暗特調，糖給我加到 20 勺，我想看看會不會甜到看見人生跑馬燈。",
-    personality:"神情瘋狂又帶著科學家的好奇心，不怕甜死只怕店員不敢加。",
-    secret_preference:"糖一定要加到 20 勺以上（且記得搖勻不然底部結塊），茶底隨意但不要太敷衍。",
-    appearance:{skin:"#fae0cc",hairColor:"#d4b054",hairStyle:3,outfitStyle:2,outfitColor:"#7b4e96",eyeColor:"#2b2338",glasses:1}
-  },
-  {
-    name:"怪奇理科研究生", style:"奇葩整活",
-    order_text:"我要一杯只有冰塊跟糖的飲料，茶只要一點點意思一下就好，我在做科學實驗。",
-    personality:"一臉正經地講出荒謬要求，隨時準備拿筆記本記錄溶化速度。",
-    secret_preference:"茶液體只要一點點（約 30~180ml 意思一下即可），重點是必須有明顯的糖和冰塊！這題不該扣液體不足分。",
-    appearance:{skin:"#eed1b8",hairColor:"#211b18",hairStyle:0,outfitStyle:2,outfitColor:"#d6d3cb",eyeColor:"#1e1a18",glasses:2}
-  },
-  {
-    name:"打賭輸掉的大二男生", style:"奇葩整活",
-    order_text:"給我冰塊加到滿出來、杯子快蓋不起來的那種，半糖就好，我朋友說你們不敢做。",
-    personality:"邊笑邊偷偷回頭看店外起鬨的朋友，一副豁出去的樣子。",
-    secret_preference:"冰塊必須多到滿出來（至少 10~15 勺以上），糖約 3 下（半糖），飲料量正常才像話。",
-    appearance:{skin:"#e6b894",hairColor:"#2b1d16",hairStyle:4,outfitStyle:0,outfitColor:"#3d7a5a",eyeColor:"#1f1612",glasses:0}
-  },
-  {
-    name:"珍珠挖礦狂熱者", style:"奇葩整活",
-    order_text:"我要無糖無冰的純茶，但珍珠給我加三份，我想體驗用吸管挖寶的感覺。",
-    personality:"眼神鎖定珍珠桶，講話誠懇到不行，對口感有異常執著。",
-    secret_preference:"糖=0、冰=0、純茶（不能加奶），珍珠必須至少 3 份以上！",
-    appearance:{skin:"#f4d3ba",hairColor:"#3f2b1e",hairStyle:6,outfitStyle:3,outfitColor:"#a87c4f",eyeColor:"#241812",glasses:0}
-  },
-  {
-    name:"強迫症惡作劇大師", style:"奇葩整活",
-    order_text:"幫我做一杯糖跟冰都歸零、然後再各加 10 勺的特調，我就是想看你手會不會抖。",
-    personality:"嘴角掛著壞笑，緊盯著你按壓糖漿與舀冰塊的手指，純粹想看戲。",
-    secret_preference:"最後成品就是糖 10 下、冰 10 勺的飲料，茶奶搭配正常好喝、搖勻就有高分！",
-    appearance:{skin:"#edd0b5",hairColor:"#2d3b59",hairStyle:3,outfitStyle:1,outfitColor:"#495469",eyeColor:"#1b2230",glasses:2}
-  }
+  {name:"趕上班的粉領族", style:"直球", order_text:"我要一杯多多綠，半糖少冰，不要加料，謝謝。", personality:"講話客氣有禮但節奏明快。", secret_preference:"綠茶與多多酸甜平衡、搖勻好喝。", appearance:{skin:"#f5d3b8",hairColor:"#3b2417",hairStyle:2,outfitStyle:2,outfitColor:"#d98a7c",eyeColor:"#241812",glasses:0}},
+  {name:"放學嘴饞的國中生", style:"直球", order_text:"給我一杯黑糖珍珠鮮奶，正常甜、正常冰，珍珠給我多一點。", personality:"活力滿滿、直率爽朗。", secret_preference:"黑糖鮮奶濃郁，珍珠至少兩份。", appearance:{skin:"#edc19c",hairColor:"#1f1916",hairStyle:0,outfitStyle:1,outfitColor:"#3d6b99",eyeColor:"#1e1510",glasses:0}},
+  {name:"品茶派的資深設計師", style:"直球", order_text:"一杯鐵觀音鮮奶茶，無糖少冰，加仙草凍。", personality:"講話簡潔有品味，不喜歡過甜。", secret_preference:"無糖、茶香厚實、加仙草凍。", appearance:{skin:"#edd0b5",hairColor:"#262326",hairStyle:3,outfitStyle:2,outfitColor:"#353842",eyeColor:"#201d24",glasses:2}},
+  {name:"極限挑戰系直播主", style:"奇葩整活", order_text:"我想挑戰極限，給我一杯純茶加 15 勺冰塊，糖完全不要，我要喝冰山茶。", personality:"亢奮又愛搞節目效果。", secret_preference:"純茶、糖=0、冰塊約15勺。", appearance:{skin:"#f2ccb0",hairColor:"#b83b2c",hairStyle:0,outfitStyle:1,outfitColor:"#2c2c38",eyeColor:"#241812",glasses:0}}
 ];
 
 const $=id=>document.getElementById(id);
 const CAP=700, RATE=65, W=480, H=500, CUP={cx:240,top:300,bot:440,tw:110,bw:84};
 const cv=$("stage"), ctx=cv.getContext("2d"), pcv=$("pCup"), pc=pcv.getContext("2d");
-let cur, S, A, locked=false, lastC=-1;
+let cur, S, A, locked=false, lastC=-1, activePour=null, lastTs=0;
 
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const hexRGB=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
-const mixC=(a,b,p)=>a.map((v,i)=>v+(b[i]-v)*p);
 const rgb=(c,a=1)=>`rgba(${c.map(Math.round).join(",")},${a})`;
 const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
 function el(c,x,y,rx,ry){c.beginPath();c.ellipse(x,y,rx,ry,0,0,7)}
@@ -299,37 +151,41 @@ const fresh=()=>{
   return {layers:[],tops,sugar:0,ice:0,shake:0};
 };
 const tot=()=>S.layers.reduce((a,l)=>a+l.ml,0);
-function pour(k,ml){ml=Math.min(ml,CAP-tot());if(ml<=0)return;const l=S.layers[S.layers.length-1];if(l&&l.k===k)l.ml+=ml;else S.layers.push({k,ml})}
+function pour(k,ml){
+  ml=Math.min(ml,CAP-tot());
+  if(ml<=0)return;
+  const l=S.layers[S.layers.length-1];
+  if(l&&l.k===k)l.ml+=ml;else S.layers.push({k,ml});
+}
 const baseCol=k=>hexRGB(ALL_LIQ[k]?.c||"#c9a877");
-function avgCol(){const T=tot();if(!T)return[210,200,190];let r=[0,0,0];S.layers.forEach(l=>{const c=baseCol(l.k);for(let i=0;i<3;i++)r[i]+=c[i]*l.ml/T});return r}
-function hasLiq(name){return S.layers.some(l=>l.k===name&&l.ml>5)}
+function avgCol(){
+  const T=tot();if(!T)return[210,200,190];
+  let r=[0,0,0];
+  S.layers.forEach(l=>{const c=baseCol(l.k);for(let i=0;i<3;i++)r[i]+=c[i]*l.ml/T});
+  return r;
+}
 
-function defaultLook(n){
-  let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;
-  const P=(a,s)=>a[(h>>s)%a.length];
-  return{
-    skin:P(["#f6d5b8","#e9b98f","#d9a06f","#fae0cc"],0),
-    hairColor:P(["#211815","#4d311f","#9c6d3e","#6e737b","#2d3b59"],3),
-    hairStyle:(h>>6)%7,
-    outfitStyle:(h>>9)%5,
-    outfitColor:P(["#d95f43","#3d6b99","#689166","#b57282","#4b6278","#7b4e96","#8c735b"],12),
-    eyeColor:"#241812",
-    glasses:(h>>15)%4===0?1:0
-  };
+function updateUI(){
+  const topsStr=TOPN.filter(k=>S.tops[k]>0).map(k=>`${k}×${S.tops[k]}`).join("、");
+  const liqStr=S.layers.map(l=>`${l.k} ${Math.round(l.ml)}ml`).join(" + ");
+  $("sugarTxt").textContent=`糖漿：${S.sugar} 下（${sugarLabel(S.sugar)}）`;
+  $("iceTxt").textContent=`冰塊：${S.ice} 勺（${iceLabel(S.ice)}）`;
+  if(!locked){
+    const parts=[];
+    if(liqStr)parts.push(liqStr);
+    if(topsStr)parts.push(`配料：${topsStr}`);
+    parts.push(`搖晃度 ${Math.round(S.shake)}%`);
+    $("stat").textContent=parts.join(" ｜ ") || "請開始調製飲料";
+  }
 }
 
 function applyCustomer(c, sourceTag){
   cur=c; S=fresh(); locked=false;
-  const ap=c.appearance||defaultLook(c.name);
-  A={
-    t:0, pour:null, potKind:"紅茶", potAng:0, potShow:0, energy:0, phase:0, shakeShow:0, mix:0,
-    items:[], iceL:[], fizz:[], parts:[], serve:0, drank:false, panel:false,
-    mood:"idle", shock:"none", moodT:0, talkT:4.2, blink:0, nextBlink:2,
-    look:ap, hl:[130,520], hr:[350,520], hearts:0, statStr:""
-  };
+  A={t:0, look:c.appearance||{skin:"#f5d3b8",hairColor:"#3b2417",hairStyle:2,outfitStyle:2,outfitColor:"#d98a7c",eyeColor:"#241812",glasses:0}, panel:false};
   $("cname").textContent=cur.name;
   $("ctag").textContent=sourceTag || (cur.style?`熟客・${cur.style}`:"熟客");
   $("order").textContent="「"+cur.order_text+"」";
+  updateUI();
 }
 
 function pickOfflineCustomer(){
@@ -340,7 +196,6 @@ function pickOfflineCustomer(){
   applyCustomer(c, `店內熟客・${c.style}`);
 }
 
-// ========== 統一呼叫後端 /.netlify/functions/judge ==========
 async function callJudge(systemInstruction, prompt, timeoutMs=18000){
   const ctrl=new AbortController();
   const tm=setTimeout(()=>ctrl.abort(), timeoutMs);
@@ -363,8 +218,8 @@ async function callJudge(systemInstruction, prompt, timeoutMs=18000){
     if(typeof data?.text === "string") return data.text;
     if(typeof data?.reply === "string") return data.reply;
     if(typeof data?.choices?.[0]?.message?.content === "string") return data.choices[0].message.content;
-    if(typeof data?.candidates?.[0]?.content?.parts?.[0]?.text === "string") return data.candidates[0].content.parts[0].text;
-    if(data && typeof data === "object" && (data.total_score !== undefined || (data.name && data.order_text))){
+    if(typeof data?.candidates?.[0]?.content?.parts?.[0]?.text === "string") return data.candidates[0].content?.parts?.[0]?.text;
+    if(data && typeof data === "object" && (typeof data.score === "number" || data.total_score !== undefined || (data.name && data.order_text))){
       return data;
     }
     throw new Error("後端沒有回傳可解析的結果。");
@@ -384,30 +239,13 @@ function parseJsonPayload(raw){
   return JSON.parse(m[0]);
 }
 
-// ========== AI 動態生成客人（走後端函式，失敗自動接軌離線熟客）==========
 const CUST_SYS=`你是《第一人稱手搖飲店員模擬器》的隨機客人生成器。請創造一位鮮活的台灣手搖飲店客人。
-店內可選材料如下（客人點單可以點這些，也可以用口語描述需求）：
-- 茶底/特調：紅茶、綠茶、四季春、烏龍、冬瓜茶、洛神花茶、金萱茶、鐵觀音、伯爵紅茶、抹茶、可可、芋頭鮮奶、黑糖鮮奶、多多特調、鮮奶、檸檬汁、氣泡水
+店內可選材料如下：
+- 茶底/特調：紅茶、綠茶、四季春、烏龍、冬瓜茶、洛神花茶、金萱茶、鐵觀音、伯爵紅茶、抹茶、可可、芋頭鮮奶、黑糖鮮奶、多多特調
+- 混搭：鮮奶、檸檬汁、氣泡水
 - 配料：珍珠、椰果、布丁、檸檬片、仙草凍、愛玉、寒天、蘆薈、粉粿、粉條、芋圓、米麻糬、燕麥、芝士奶蓋
 - 糖度與冰塊：無上限（0代表去冰/無糖，一般為0~5，奇葩測試可要求10、15、20勺等）
-
-請依指定題型風格，創造一位全新、有特色、不與範例重複的客人，只回傳純JSON（無markdown）：
-{
-  "name": "簡短有畫面感的人設稱呼（如：趕場的街舞少年、加班的美術總監）",
-  "style": "直球 或 條件 或 奇葩整活",
-  "order_text": "客人口語點單台詞（1~2句，自然台灣口語）",
-  "personality": "個性、語氣與反應方式（1~2句）",
-  "secret_preference": "隱藏偏好或絕對地雷（讓評分系統參考）",
-  "appearance": {
-    "skin": "從 #fae0cc, #f5d3b8, #e6b894, #d4996a 選一",
-    "hairColor": "合理髮色hex（如 #211815, #4d311f, #7a4b2a, #b83b2c, #d4b054, #6e737b, #2d3b59）",
-    "hairStyle": "0到6的整數（0短髮微亂 1長髮 2丸子/馬尾 3旁分中長 4運動帽 5捲髮 6短鮑伯）",
-    "outfitStyle": "0到4的整數（0圓領T 1連帽T 2襯衫領 3針織開衫 4球衣背心）",
-    "outfitColor": "衣服hex顏色",
-    "eyeColor": "#241812",
-    "glasses": "0到2的整數（0無眼鏡 1圓框 2方框）"
-  }
-}`;
+只回傳純JSON：{"name":"","style":"直球 或 條件 或 奇葩整活","order_text":"","personality":"","secret_preference":""}`;
 
 async function nextCustomerFlow(){
   if(locked)return;
@@ -417,790 +255,248 @@ async function nextCustomerFlow(){
   $("order").textContent="（新客人正推開門看著菜單…）";
   $("stat").textContent="正在迎接下一位客人…";
   try{
-    const styles=[
-      "直球點單（直接說出明確品項、甜度冰塊與配料，風格如：多多綠半糖少冰／鐵觀音鮮奶茶無糖加仙草凍／芋頭鮮奶微糖加芋圓）",
-      "條件點單（不直接講品項名，只描述身體狀態、口味偏好、忌口或給誰喝，例如：剛運動完要酸甜嚼勁／減肥無糖低卡脆料／阿嬤喝要退火滑順／剛吃麻辣鍋要奶甜解辣）",
-      "奇葩整活或極限測試點單（大膽考驗店員，例如：純茶加15勺冰塊無糖／糖加到20勺／只有冰塊和糖加一滴茶／冰塊滿出來／無糖無冰純茶加三份珍珠／糖冰歸零再各加10勺）"
-    ];
+    const styles=["直球點單","條件點單","奇葩整活或極限測試點單"];
     const pick=styles[Math.floor(Math.random()*styles.length)];
     const raw=await callJudge(CUST_SYS, `本次請生成【${pick}】類型的客人，隨機種子：${Date.now()%100000}`, 12000);
     const j=parseJsonPayload(raw);
     if(!j.name||!j.order_text)throw new Error("客人欄位不完整");
-    const ap=j.appearance||{};
-    const nc={
+    applyCustomer({
       name:String(j.name).slice(0,20),
       style:String(j.style||"隨機"),
       order_text:String(j.order_text),
       personality:String(j.personality||"隨和自然"),
-      secret_preference:String(j.secret_preference||"重視點單準確度與搖勻口感"),
-      appearance:{
-        skin:/^#[0-9a-f]{6}$/i.test(ap.skin)?ap.skin:"#f3cfb3",
-        hairColor:/^#[0-9a-f]{6}$/i.test(ap.hairColor)?ap.hairColor:"#2b1d16",
-        hairStyle:clamp(Math.round(Number(ap.hairStyle)||0),0,6),
-        outfitStyle:clamp(Math.round(Number(ap.outfitStyle)||0),0,4),
-        outfitColor:/^#[0-9a-f]{6}$/i.test(ap.outfitColor)?ap.outfitColor:"#4b6278",
-        eyeColor:"#241812",
-        glasses:clamp(Math.round(Number(ap.glasses)||0),0,2)
-      }
-    };
-    applyCustomer(nc, `✨ 隨機來客・${nc.style}`);
+      secret_preference:String(j.secret_preference||"重視點單準確度與搖勻口感")
+    }, `✨ 隨機來客・${String(j.style||"隨機")}`);
     $("stat").textContent="新客人已點單！";
   }catch(_){
     pickOfflineCustomer();
     $("stat").textContent="（已由店內熟客名單接待下一位）";
   }finally{
+    locked=false;
     $("swapBtn").disabled=false; $("serveBtn").disabled=false;
   }
 }
 
-// ========== 場景與吧台氛圍繪製 ==========
-function drawBG(c){
-  let g=c.createLinearGradient(0,0,0,255);
-  g.addColorStop(0,"#1c130e"); g.addColorStop(.6,"#2c1e15"); g.addColorStop(1,"#1a110b");
-  c.fillStyle=g; c.fillRect(0,0,W,255);
+function drawStage(){
+  ctx.clearRect(0,0,W,H);
+  let g=ctx.createLinearGradient(0,0,0,260);
+  g.addColorStop(0,"#1c130e"); g.addColorStop(1,"#2c1e15");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,260);
+  ctx.fillStyle="#4a2f1d"; ctx.fillRect(0,260,W,H-260);
+  ctx.fillStyle="#d8cfc0"; ctx.fillRect(0,246,W,16);
 
-  c.fillStyle="rgba(255,195,120,.035)";
-  for(let x=10;x<W;x+=22)c.fillRect(x,0,8,250);
+  const L=A.look, bob=Math.sin(A.t*2)*2;
+  ctx.save(); ctx.translate(0,bob);
+  ctx.fillStyle=L.outfitColor;
+  ctx.beginPath(); ctx.moveTo(155,246); ctx.quadraticCurveTo(180,185,240,182); ctx.quadraticCurveTo(300,185,325,246); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=L.skin;
+  ctx.beginPath(); ctx.roundRect(222,152,36,40,10); ctx.fill();
+  el(ctx,240,115,38,44); ctx.fill();
+  ctx.fillStyle=L.hairColor;
+  el(ctx,240,86,40,22); ctx.fill();
+  ctx.fillStyle=L.eyeColor;
+  el(ctx,225,114,4,4); ctx.fill(); el(ctx,255,114,4,4); ctx.fill();
+  ctx.strokeStyle="#5c2c22"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(240,128,9,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
+  ctx.restore();
 
-  c.fillStyle="#3a2518"; c.fillRect(18,95,125,7); c.fillRect(337,95,125,7);
-  c.fillRect(18,165,125,7); c.fillRect(337,165,125,7);
-  c.fillStyle="rgba(255,205,125,.25)";
-  c.fillRect(20,102,121,3); c.fillRect(339,102,121,3);
-  c.fillRect(20,172,121,3); c.fillRect(339,172,121,3);
+  const fillRatio=clamp(tot()/CAP,0,1);
+  const cupH=CUP.bot-CUP.top;
+  const liqH=cupH*fillRatio;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(CUP.cx-CUP.tw/2,CUP.top);
+  ctx.lineTo(CUP.cx+CUP.tw/2,CUP.top);
+  ctx.lineTo(CUP.cx+CUP.bw/2,CUP.bot);
+  ctx.lineTo(CUP.cx-CUP.bw/2,CUP.bot);
+  ctx.closePath();
+  ctx.fillStyle="rgba(255,255,255,.08)"; ctx.fill();
+  ctx.clip();
 
-  const jars=[[32,62,18,33,"#4e6a47"],[56,66,18,29,"#8f542d"],[80,60,20,35,"#2c2420"],[108,68,16,27,"#a6753b"],
-              [350,62,18,33,"#7d312a"],[376,65,16,30,"#c78d3a"],[400,58,20,37,"#374a5c"],[428,67,18,28,"#5a4332"]];
-  jars.forEach(([x,y,w,h,col])=>{
-    c.fillStyle=col; c.beginPath(); c.roundRect(x,y,w,h,3); c.fill();
-    c.fillStyle="#d4b483"; c.fillRect(x+2,y-4,w-4,4);
-    c.fillStyle="rgba(255,255,255,.12)"; c.fillRect(x+3,y+5,3,h-10);
-  });
-  c.fillStyle="rgba(255,255,255,.16)";
-  c.beginPath(); c.roundRect(35,130,36,35,6); c.fill();
-  c.fillStyle="#1a110c"; for(let i=0;i<7;i++){el(c,43+(i%4)*7,156-Math.floor(i/4)*6,3,3);c.fill()}
-  c.fillStyle="rgba(255,255,255,.18)";
-  for(let i=0;i<4;i++){c.fillRect(92,158-i*7,22,5)}
-  [[356,125,"#c9493b"],[378,128,"#d4a238"],[400,124,"#4f8f53"],[422,130,"#8d60a6"]].forEach(([x,y,col])=>{
-    c.fillStyle=col; c.beginPath(); c.roundRect(x,y,14,40,3); c.fill();
-    c.fillStyle="#ccc"; c.fillRect(x+5,y-8,4,8); c.fillRect(x+5,y-8,9,2);
-  });
+  let curY=CUP.bot;
+  for(const l of S.layers){
+    const h=cupH*(l.ml/CAP);
+    const col=S.shake>=50?avgCol():baseCol(l.k);
+    ctx.fillStyle=rgb(col, ALL_LIQ[l.k]?.a ?? .88);
+    ctx.fillRect(CUP.cx-CUP.tw, curY-h, CUP.tw*2, h+1);
+    curY-=h;
+  }
 
-  c.save();
-  c.strokeStyle="rgba(255,196,108,.38)"; c.lineWidth=2;
-  c.fillStyle="rgba(20,14,10,.72)";
-  c.beginPath(); c.roundRect(160,18,160,44,8); c.fill(); c.stroke();
-  c.fillStyle="rgba(255,212,136,.72)"; c.font="bold 14px sans-serif"; c.textAlign="center";
-  c.fillText("✦ 手作茶飲專賣 ✦",240,40);
-  c.fillStyle="rgba(255,195,120,.35)"; c.font="10px sans-serif";
-  c.fillText("FRESH TEA · BOBA · MILK FOAM",240,54);
-  c.restore();
+  const iceCount=Math.min(S.ice,25);
+  for(let i=0;i<iceCount;i++){
+    const ix=CUP.cx+((i*37)%76)-38;
+    const iy=CUP.bot-14-((i*23)%Math.max(24,Math.floor(liqH)||60));
+    ctx.fillStyle="rgba(215,245,255,.55)";
+    ctx.beginPath(); ctx.roundRect(ix,iy,14,12,3); ctx.fill();
+  }
+  ctx.restore();
 
-  [90,390].forEach(lx=>{
-    c.strokeStyle="#111"; c.lineWidth=2; c.beginPath(); c.moveTo(lx,0); c.lineTo(lx,26); c.stroke();
-    let glow=c.createRadialGradient(lx,42,4,lx,78,110);
-    glow.addColorStop(0,"rgba(255,215,135,.32)");
-    glow.addColorStop(.5,"rgba(255,180,90,.09)");
-    glow.addColorStop(1,"rgba(255,180,90,0)");
-    c.fillStyle=glow; el(c,lx,78,110,110); c.fill();
-    c.fillStyle="#241c17"; c.beginPath(); c.moveTo(lx-18,40); c.lineTo(lx+18,40); c.lineTo(lx+9,25); c.lineTo(lx-9,25); c.closePath(); c.fill();
-    c.fillStyle="#ffdf9e"; el(c,lx,41,7,4); c.fill();
-  });
+  ctx.strokeStyle="#f3e6d3"; ctx.lineWidth=2.5;
+  ctx.beginPath();
+  ctx.moveTo(CUP.cx-CUP.tw/2,CUP.top);
+  ctx.lineTo(CUP.cx+CUP.tw/2,CUP.top);
+  ctx.lineTo(CUP.cx+CUP.bw/2,CUP.bot);
+  ctx.lineTo(CUP.cx-CUP.bw/2,CUP.bot);
+  ctx.closePath(); ctx.stroke();
 }
 
-function drawCounter(c){
-  let g=c.createLinearGradient(0,264,0,H);
-  g.addColorStop(0,"#4a2f1d"); g.addColorStop(.15,"#5a3a24"); g.addColorStop(1,"#1c1109");
-  c.fillStyle=g; c.fillRect(0,264,W,H-264);
-  c.fillStyle="rgba(0,0,0,.22)";
-  for(let y=282;y<H;y+=28)c.fillRect(0,y,W,2);
-
-  g=c.createLinearGradient(0,246,0,268);
-  g.addColorStop(0,"#ece6dc"); g.addColorStop(.65,"#cbc2b4"); g.addColorStop(1,"#8f8578");
-  c.fillStyle=g; c.fillRect(0,246,W,22);
-  c.fillStyle="rgba(255,255,255,.35)"; c.fillRect(0,246,W,2);
-  c.fillStyle="rgba(0,0,0,.35)"; c.fillRect(0,267,W,3);
-
-  let ref=c.createRadialGradient(240,256,10,240,256,160);
-  ref.addColorStop(0,"rgba(255,220,165,.22)"); ref.addColorStop(1,"rgba(255,220,165,0)");
-  c.fillStyle=ref; c.fillRect(60,246,360,22);
-  c.fillStyle="rgba(24,20,18,.55)"; el(c,240,443,62,11); c.fill();
-  c.strokeStyle="rgba(255,255,255,.1)"; c.lineWidth=1; el(c,240,443,62,11); c.stroke();
+function drawPreviewCup(){
+  pc.clearRect(0,0,170,200);
+  pc.strokeStyle="#f3e6d3"; pc.lineWidth=2;
+  pc.beginPath(); pc.moveTo(45,40); pc.lineTo(125,40); pc.lineTo(112,175); pc.lineTo(58,175); pc.closePath(); pc.stroke();
+  const ratio=clamp(tot()/CAP,0,1);
+  if(ratio>0){
+    const h=125*ratio;
+    pc.fillStyle=rgb(avgCol(),.9);
+    pc.fillRect(58,170-h,54,h);
+  }
+  pc.fillStyle="#f5c26b"; pc.font="bold 12px sans-serif"; pc.textAlign="center";
+  pc.fillText(`${Math.round(tot())}ml / 糖${S.sugar} / 冰${S.ice}`,85,194);
 }
 
-// ========== 升級半身寫實比例客人插畫 ==========
-function shadeCol(hex, amt){
-  const [r,g,b]=hexRGB(hex);
-  return rgb([clamp(r+amt,0,255), clamp(g+amt,0,255), clamp(b+amt,0,255)]);
+function frame(ts){
+  if(!lastTs)lastTs=ts;
+  const dt=Math.min(.05,(ts-lastTs)/1000);
+  lastTs=ts;
+  A.t+=dt;
+  if(activePour && !locked){
+    pour(activePour, RATE*dt);
+    updateUI();
+  }
+  drawStage();
+  requestAnimationFrame(frame);
 }
 
-function drawCustomer(c){
-  const L=A.look, t=A.t, m=A.mood, sh=A.shock, talk=A.talkT>0&&m==="idle";
-  let dx=0, dy=Math.sin(t*2)*1.8;
-  if(m==="love") dy-=Math.abs(Math.sin(t*7.5))*5;
-  if(m==="sick") dx=Math.sin(t*26)*2.8*Math.max(0,1-A.moodT/1.6)+Math.sin(t*3)*1.5;
-  if(m==="meh") dx=Math.sin(t*4)*1.5;
-  if(sh==="ice") dx+=Math.sin(t*42)*2.2;
-  if(sh==="sugar") dy+=Math.sin(t*18)*2;
-
-  c.save(); c.translate(dx,dy);
-
-  const skin=L.skin, skinShadow=shadeCol(skin,-28), skinDeep=shadeCol(skin,-48);
-  const hair=L.hairColor, hairDark=shadeCol(hair,-28), hairLight=shadeCol(hair,32);
-  const cloth=L.outfitColor, clothDark=shadeCol(cloth,-34), clothLight=shadeCol(cloth,22);
-
-  c.fillStyle=hairDark;
-  if(L.hairStyle===1){
-    c.beginPath(); c.moveTo(192,102); c.quadraticCurveTo(176,175,186,238); c.lineTo(294,238); c.quadraticCurveTo(304,175,288,102); c.closePath(); c.fill();
-  }else if(L.hairStyle===2){
-    el(c,240,56,22,19); c.fill();
-    c.beginPath(); c.moveTo(256,56); c.quadraticCurveTo(298,74,292,135); c.quadraticCurveTo(276,112,262,84); c.fill();
-  }else if(L.hairStyle===5){
-    for(let i=0;i<7;i++){const ang=Math.PI*.85+i*.22; el(c,240+Math.cos(ang)*48,106+Math.sin(ang)*46,18,18); c.fill()}
-  }else if(L.hairStyle===6){
-    c.beginPath(); c.moveTo(192,102); c.quadraticCurveTo(186,158,200,174); c.lineTo(280,174); c.quadraticCurveTo(294,158,288,102); c.fill();
-  }
-
-  c.fillStyle=cloth;
-  c.beginPath();
-  c.moveTo(132,258);
-  c.quadraticCurveTo(142,195,198,180);
-  c.lineTo(216,172); c.lineTo(264,172);
-  c.lineTo(282,180);
-  c.quadraticCurveTo(338,195,348,258);
-  c.closePath(); c.fill();
-
-  c.fillStyle=clothDark;
-  c.beginPath(); c.moveTo(132,258); c.quadraticCurveTo(145,212,175,195); c.lineTo(164,258); c.fill();
-  c.beginPath(); c.moveTo(348,258); c.quadraticCurveTo(335,212,305,195); c.lineTo(316,258); c.fill();
-
-  c.fillStyle=skin;
-  c.beginPath(); c.moveTo(222,146); c.lineTo(258,146); c.lineTo(262,186); c.quadraticCurveTo(240,202,218,186); c.closePath(); c.fill();
-  c.fillStyle=skinShadow;
-  c.beginPath(); c.moveTo(221,150); c.quadraticCurveTo(240,174,259,150); c.lineTo(258,162); c.quadraticCurveTo(240,180,222,162); c.closePath(); c.fill();
-  c.strokeStyle=skinShadow; c.lineWidth=1.4;
-  c.beginPath(); c.moveTo(214,187); c.quadraticCurveTo(226,193,234,191); c.moveTo(266,187); c.quadraticCurveTo(254,193,246,191); c.stroke();
-
-  if(L.outfitStyle===0){
-    c.strokeStyle=clothLight; c.lineWidth=4;
-    c.beginPath(); c.arc(240,177,25,.12*Math.PI,.88*Math.PI); c.stroke();
-  }else if(L.outfitStyle===1){
-    c.fillStyle=clothDark; c.beginPath(); c.ellipse(240,184,38,16,0,0,Math.PI); c.fill();
-    c.fillStyle=clothLight; c.beginPath(); c.ellipse(240,180,35,14,0,0,Math.PI); c.fill();
-    c.strokeStyle="#eee"; c.lineWidth=2.5;
-    c.beginPath(); c.moveTo(228,192); c.lineTo(225,226); c.moveTo(252,192); c.lineTo(255,226); c.stroke();
-  }else if(L.outfitStyle===2){
-    c.fillStyle="#f4f2ee";
-    c.beginPath(); c.moveTo(214,174); c.lineTo(240,218); c.lineTo(266,174); c.lineTo(254,171); c.lineTo(240,192); c.lineTo(226,171); c.closePath(); c.fill();
-    c.fillStyle=clothLight;
-    c.beginPath(); c.moveTo(212,174); c.lineTo(234,218); c.lineTo(216,216); c.closePath(); c.fill();
-    c.beginPath(); c.moveTo(268,174); c.lineTo(246,218); c.lineTo(264,216); c.closePath(); c.fill();
-  }else if(L.outfitStyle===3){
-    c.fillStyle="#f2ede4"; c.beginPath(); c.moveTo(218,175); c.lineTo(240,235); c.lineTo(262,175); c.closePath(); c.fill();
-    c.strokeStyle=clothDark; c.lineWidth=4;
-    c.beginPath(); c.moveTo(217,175); c.lineTo(238,248); c.moveTo(263,175); c.lineTo(242,248); c.stroke();
-  }else{
-    c.fillStyle="#f4f4f4"; c.beginPath(); c.moveTo(212,175); c.quadraticCurveTo(240,206,268,175); c.lineTo(262,184); c.quadraticCurveTo(240,210,218,184); c.closePath(); c.fill();
-    c.fillStyle=skin; c.beginPath(); c.moveTo(216,174); c.quadraticCurveTo(240,201,264,174); c.closePath(); c.fill();
-  }
-
-  c.save();
-  const headTilt=m==="sick"?.10:m==="meh"?-.05:talk?Math.sin(t*1.8)*.045:0;
-  c.translate(240,152); c.rotate(headTilt); c.translate(-240,-152);
-
-  c.fillStyle=skin;
-  el(c,198,118,7,11); c.fill(); el(c,282,118,7,11); c.fill();
-  c.strokeStyle=skinShadow; c.lineWidth=1.3;
-  c.beginPath(); c.arc(199,118,4,1.2,4.5); c.moveTo(280,114); c.arc(281,118,4,-1.3,1.8); c.stroke();
-
-  c.fillStyle=skin;
-  c.beginPath();
-  c.moveTo(200,104);
-  c.bezierCurveTo(200,66, 280,66, 280,104);
-  c.bezierCurveTo(281,126, 272,146, 250,157);
-  c.quadraticCurveTo(240,161, 230,157);
-  c.bezierCurveTo(208,146, 199,126, 200,104);
-  c.closePath(); c.fill();
-
-  if(m==="sick"){c.fillStyle="rgba(95,180,110,.42)"; c.fill()}
-  if(sh==="ice"){c.fillStyle="rgba(140,215,255,.32)"; c.fill()}
-  if(m==="love"||sh==="sugar"){
-    c.fillStyle=sh==="sugar"?"rgba(255,100,130,.38)":"rgba(255,120,145,.32)";
-    el(c,214,128,10,6); c.fill(); el(c,266,128,10,6); c.fill();
-  }else{
-    c.fillStyle="rgba(255,130,130,.12)";
-    el(c,214,129,8,4.5); c.fill(); el(c,266,129,8,4.5); c.fill();
-  }
-
-  c.strokeStyle=skinDeep; c.lineWidth=1.6; c.lineCap="round";
-  c.beginPath(); c.moveTo(240,112); c.lineTo(238,125); c.quadraticCurveTo(240,128,243,126); c.stroke();
-
-  const ey=110;
-  for(const s of[-1,1]){
-    const x=240+s*16;
-    if(m==="love"){
-      c.fillStyle="#ff4785"; c.font="bold 17px sans-serif"; c.textAlign="center"; c.textBaseline="middle"; c.fillText("♥",x,ey);
-    }else if(m==="sick"){
-      c.strokeStyle="#241812"; c.lineWidth=2.3;
-      c.beginPath(); c.moveTo(x-5,ey-4); c.lineTo(x+5,ey+4); c.moveTo(x+5,ey-4); c.lineTo(x-5,ey+4); c.stroke();
-    }else if(A.blink>0){
-      c.strokeStyle="#241812"; c.lineWidth=2.2;
-      c.beginPath(); c.moveTo(x-7,ey); c.quadraticCurveTo(x,ey+3,x+7,ey); c.stroke();
-    }else{
-      c.fillStyle="#fcfbf9";
-      c.beginPath(); c.ellipse(x,ey,7.5,5.5,0,0,7); c.fill();
-      const gx=m==="meh"?s*1.5:0;
-      c.fillStyle=L.eyeColor; el(c,x+gx,ey+.3,4.2,4.5); c.fill();
-      c.fillStyle="#111"; el(c,x+gx,ey+.5,2.1,2.3); c.fill();
-      c.fillStyle="#fff"; el(c,x+gx+1.7,ey-1.5,1.6,1.6); c.fill();
-      c.strokeStyle="#1f1510"; c.lineWidth=2.2;
-      c.beginPath(); c.moveTo(x-8,ey); c.quadraticCurveTo(x,ey-7,x+8,ey); c.stroke();
-      c.strokeStyle=skinDeep; c.lineWidth=1;
-      c.beginPath(); c.moveTo(x-5,ey-6.5); c.quadraticCurveTo(x,ey-9,x+5,ey-6.5); c.stroke();
-    }
-    c.strokeStyle=hair==="#d4b054"?"#7a5e29":hairDark; c.lineWidth=2.4;
-    c.beginPath();
-    const inn=x-s*8, out=x+s*7;
-    if(m==="sick"||m==="meh"){
-      c.moveTo(inn,ey-14); c.lineTo(out,ey-9);
-    }else if(sh!=="none"||m==="love"){
-      c.moveTo(inn,ey-14); c.quadraticCurveTo(x,ey-18,out,ey-14);
-    }else{
-      c.moveTo(inn,ey-12); c.quadraticCurveTo(x,ey-14,out,ey-11.5);
-    }
-    c.stroke();
-  }
-
-  c.strokeStyle="#7d2e35"; c.fillStyle="#8a2c38"; c.lineWidth=2;
-  if(talk){
-    el(c,240,141,6.5,2+Math.abs(Math.sin(t*13))*5.2); c.fill();
-  }else if(sh==="sugar"){
-    el(c,240,141,8,8.5); c.fill();
-    c.fillStyle="#e07080"; el(c,240,145,5,3.5); c.fill();
-  }else if(sh==="ice"){
-    c.fillStyle="#fff"; c.beginPath(); c.roundRect(230,136,20,8,3); c.fill(); c.stroke();
-    c.beginPath(); c.moveTo(231,140); c.lineTo(249,140); c.stroke();
-  }else if(m==="love"){
-    c.beginPath(); c.moveTo(229,137); c.quadraticCurveTo(240,152,251,137); c.closePath(); c.fill();
-    c.fillStyle="#fff"; c.fillRect(233,137,14,3);
-  }else if(m==="meh"){
-    c.beginPath(); c.moveTo(230,142); c.quadraticCurveTo(236,138,241,142); c.quadraticCurveTo(246,145,251,140); c.stroke();
-  }else if(m==="sick"){
-    c.beginPath(); c.moveTo(229,145); c.quadraticCurveTo(240,135,251,145); c.stroke();
-  }else{
-    c.beginPath(); c.moveTo(231,139); c.quadraticCurveTo(240,145,249,139); c.stroke();
-  }
-
-  c.fillStyle=hair;
-  if(L.hairStyle===4){
-    c.fillStyle=clothDark; c.beginPath(); c.ellipse(240,86,44,24,0,Math.PI,2*Math.PI); c.fill();
-    c.fillStyle=clothLight; c.beginPath(); c.ellipse(244,86,48,8,0,Math.PI,2*Math.PI); c.fill();
-    c.fillStyle=hair; c.fillRect(199,86,7,20); c.fillRect(274,86,7,20);
-  }else{
-    c.beginPath();
-    c.moveTo(197,112); c.bezierCurveTo(195,62,285,62,283,112);
-    c.quadraticCurveTo(276,84,262,84); c.quadraticCurveTo(240,94,218,84); c.quadraticCurveTo(204,84,197,112);
-    c.fill();
-    if(L.hairStyle===0){
-      c.beginPath(); c.moveTo(203,92); c.lineTo(216,74); c.lineTo(225,94); c.lineTo(238,72); c.lineTo(250,96); c.lineTo(265,75); c.lineTo(276,94); c.lineTo(266,68); c.lineTo(214,68); c.closePath(); c.fill();
-    }else if(L.hairStyle===3){
-      c.beginPath(); c.moveTo(201,98); c.quadraticCurveTo(238,78,278,104); c.quadraticCurveTo(256,64,212,72); c.fill();
-    }else if(L.hairStyle===5){
-      for(let i=0;i<5;i++){el(c,210+i*15,82,11,9);c.fill()}
-    }else{
-      c.beginPath(); c.moveTo(202,96); c.quadraticCurveTo(222,102,238,88); c.quadraticCurveTo(254,102,278,96); c.lineTo(274,72); c.lineTo(206,72); c.closePath(); c.fill();
-    }
-    c.strokeStyle=hairLight; c.lineWidth=2.5; c.globalAlpha=.45;
-    c.beginPath(); c.arc(240,94,34,1.2*Math.PI,1.75*Math.PI); c.stroke();
-    c.globalAlpha=1;
-  }
-
-  if(L.glasses>0){
-    c.strokeStyle=L.glasses===1?"#b89758":"#2a2624"; c.lineWidth=1.8;
-    if(L.glasses===1){
-      el(c,224,110,11,10); c.stroke(); el(c,256,110,11,10); c.stroke();
-    }else{
-      c.strokeRect(213,102,22,15); c.strokeRect(245,102,22,15);
-    }
-    c.beginPath(); c.moveTo(235,109); c.lineTo(245,109); c.moveTo(200,108); c.lineTo(213,108); c.moveTo(267,108); c.lineTo(280,108); c.stroke();
-  }
-
-  if(m==="meh"){
-    c.fillStyle="#7fd0ff"; el(c,286,98+Math.sin(t*4)*3,3.5,6); c.fill();
-  }
-  if(m==="sick"){
-    c.fillStyle="rgba(85,80,105,.52)"; el(c,240,54,50,15); c.fill();
-    c.strokeStyle="#1b1824"; c.lineWidth=2.5;
-    [222,240,258].forEach((x,i)=>{c.beginPath();c.moveTo(x,60);c.lineTo(x+Math.sin(t*6+i)*2,84+(i%2)*6);c.stroke()});
-  }
-  if(sh==="ice"){
-    c.fillStyle="rgba(220,245,255,.72)";
-    const puff=Math.sin(t*6)*3;
-    el(c,254+puff,144,12,7); c.fill(); el(c,265+puff,141,7,5); c.fill();
-    c.fillStyle="#b8ecff"; c.font="14px sans-serif"; c.fillText("❄",192,86); c.fillText("❄",286,94);
-  }
-  if(sh==="sugar"){
-    c.fillStyle="#ffe169"; c.font="bold 15px sans-serif";
-    c.fillText("✦",190,82+Math.sin(t*7)*4); c.fillText("⚡",286,86-Math.sin(t*7)*4);
-  }
-  c.restore();
-
-  if(A.drank){
-    const col=avgCol();
-    c.strokeStyle="#fff"; c.lineWidth=2.4; c.beginPath(); c.moveTo(302,174); c.lineTo(260,142); c.stroke();
-    c.beginPath(); c.moveTo(286,174); c.lineTo(324,174); c.lineTo(318,225); c.lineTo(292,225); c.closePath();
-    c.fillStyle=rgb(col,.92); c.fill(); c.strokeStyle="rgba(255,255,255,.75)"; c.lineWidth=1.5; c.stroke();
-    if(S.tops["芝士奶蓋"]>0){
-      c.fillStyle="#fffaf0"; c.fillRect(287,174,36,7);
-    }
-    c.fillStyle=skin;
-    for(let i=0;i<3;i++){el(c,318,195+i*7,7,3.5);c.fill()}
-  }
-  c.restore();
-}
-
-// ========== 杯子與飲品細節繪製 ==========
-function cupPath(c){const{cx,top,bot,tw,bw}=CUP;c.beginPath();c.moveTo(cx-tw/2,top);c.lineTo(cx+tw/2,top);c.lineTo(cx+bw/2,bot);c.lineTo(cx-bw/2,bot);c.closePath()}
-
-function drawItem(c,it){
-  c.save(); c.translate(it.x,it.y);
-  switch(it.k){
-    case"珍珠":
-      c.fillStyle="#1b100b"; el(c,0,0,6,6); c.fill();
-      c.fillStyle="rgba(255,255,255,.45)"; el(c,-2,-2,1.7,1.7); c.fill(); break;
-    case"椰果":
-      c.rotate(it.r); c.fillStyle="rgba(250,250,242,.86)"; c.fillRect(-5,-5,10,10);
-      c.strokeStyle="rgba(255,255,255,.5)"; c.lineWidth=.8; c.strokeRect(-5,-5,10,10); break;
-    case"布丁":
-      c.rotate(it.r*.35); c.fillStyle="#f6d36b"; c.fillRect(-7,-5,14,10);
-      c.fillStyle="#8a5320"; c.fillRect(-7,-5,14,3); break;
-    case"檸檬片":
-      c.fillStyle="#f7e15a"; el(c,0,0,9,9); c.fill();
-      c.strokeStyle="#fff7b0"; c.lineWidth=1;
-      for(let i=0;i<4;i++){c.beginPath();c.moveTo(0,0);c.lineTo(8*Math.cos(i*Math.PI/2+it.r),8*Math.sin(i*Math.PI/2+it.r));c.stroke()} break;
-    case"仙草凍":
-      c.rotate(it.r); c.fillStyle="#18191c"; c.fillRect(-6,-5,12,10);
-      c.fillStyle="rgba(160,190,170,.22)"; c.fillRect(-5,-4,10,2.5); break;
-    case"愛玉":
-      c.rotate(it.r); c.fillStyle="rgba(250,224,115,.68)"; c.fillRect(-6,-5,12,10);
-      c.strokeStyle="rgba(255,248,195,.75)"; c.lineWidth=.9; c.strokeRect(-6,-5,12,10); break;
-    case"寒天":
-      c.rotate(it.r); c.fillStyle="rgba(235,245,255,.72)";
-      c.beginPath(); c.moveTo(0,-6); c.lineTo(6,0); c.lineTo(0,6); c.lineTo(-6,0); c.closePath(); c.fill();
-      c.strokeStyle="rgba(255,255,255,.85)"; c.lineWidth=.8; c.stroke(); break;
-    case"蘆薈":
-      c.rotate(it.r); c.fillStyle="rgba(205,245,212,.68)"; c.fillRect(-5.5,-4.5,11,9);
-      c.fillStyle="rgba(255,255,255,.55)"; c.fillRect(-4,-3,3,3); break;
-    case"粉粿":
-      c.rotate(it.r); c.fillStyle="rgba(247,196,45,.88)"; c.beginPath(); c.roundRect(-6,-5,12,10,2.5); c.fill(); break;
-    case"粉條":
-      c.rotate(it.r); c.strokeStyle="rgba(248,248,244,.88)"; c.lineWidth=3.5; c.lineCap="round";
-      c.beginPath(); c.moveTo(-7,-2); c.quadraticCurveTo(0,4,7,-2); c.stroke(); break;
-    case"芋圓":
-      c.rotate(it.r); c.fillStyle="#9c80ad"; c.beginPath(); c.roundRect(-6,-4.5,12,9,3); c.fill();
-      c.fillStyle="rgba(255,255,255,.25)"; c.fillRect(-4,-3,5,2); break;
-    case"米麻糬":
-      c.rotate(it.r*.4); c.fillStyle="#fbf7ee"; el(c,0,0,7.5,5); c.fill();
-      c.fillStyle="rgba(220,210,190,.4)"; el(c,1,1.5,5,2.5); c.fill(); break;
-    case"燕麥":
-      c.rotate(it.r); c.fillStyle="#dfd0b4"; el(c,0,0,5.5,3.2); c.fill();
-      c.strokeStyle="#a6906c"; c.lineWidth=.8; c.beginPath(); c.moveTo(-3.5,0); c.lineTo(3.5,0); c.stroke(); break;
-  }
-  c.restore();
-}
-
-function drawCupFull(c, allowOverflow=true){
-  const{cx,top,bot,tw,bw}=CUP, HH=bot-top, T=tot(), f=Math.min(1,T/CAP), sy=bot-HH*f;
-
-  if(allowOverflow && A.iceL.length>14){
-    A.iceL.slice(14).forEach(q=>{
-      if(q.overY===undefined)return;
-      const x=cx+q.ox*tw*.9, y=q.overY+Math.sin(A.t*2+q.ph)*1.5;
-      c.save(); c.translate(x,y); c.rotate(q.rot);
-      c.fillStyle="rgba(215,242,255,.68)"; c.strokeStyle="rgba(255,255,255,.92)"; c.lineWidth=1.3;
-      c.beginPath(); c.roundRect(-q.sz/2,-q.sz/2,q.sz,q.sz,4); c.fill(); c.stroke();
-      c.fillStyle="rgba(255,255,255,.6)"; c.fillRect(-q.sz/2+3,-q.sz/2+3,q.sz*.35,3);
-      c.restore();
-    });
-  }
-
-  c.save(); cupPath(c); c.fillStyle="rgba(255,255,255,.07)"; c.fill();
-  c.save(); c.clip();
-
-  if(f>0){
-    const avg=avgCol(), g=c.createLinearGradient(0,sy,0,bot);
-    let cum=0; const st=[];
-    S.layers.forEach(l=>{
-      const w=l.ml/T, p=1-(cum+l.ml/2)/T; cum+=l.ml;
-      const base=baseCol(l.k);
-      const al=ALL_LIQ[l.k]?.a??.9;
-      const col=rgb(mixC(base,avg,A.mix),al);
-      const hw=w*.5*(1-A.mix);
-      st.push([clamp(p-hw,0,1),col],[clamp(p+hw,0,1),col]);
-    });
-    st.reverse().forEach(([p,col])=>g.addColorStop(p,col));
-    c.fillStyle=g; c.fillRect(cx-tw,sy,tw*2,bot-sy+2);
-
-    if(hasLiq("黑糖鮮奶")){
-      const stripeAlpha=clamp(.85-A.mix*.55,.25,.85);
-      c.strokeStyle=`rgba(56,22,5,${stripeAlpha})`; c.lineCap="round";
-      [[-32,sy+15,-12,bot-18],[28,sy+10,16,bot-24],[-6,sy+24,26,bot-10]].forEach(([x1,y1,x2,y2],idx)=>{
-        c.lineWidth=5-idx; c.beginPath();
-        c.moveTo(cx+x1,Math.max(sy+4,y1));
-        c.bezierCurveTo(cx+x1+18, (y1+y2)/2, cx+x2-18, (y1+y2)/2+12, cx+x2, y2);
-        c.stroke();
-      });
-    }
-
-    if(hasLiq("氣泡水")){
-      c.fillStyle="rgba(255,255,255,.65)";
-      A.fizz.forEach(bz=>{
-        const by=bot-((A.t*45+bz.off)%(Math.max(12,bot-sy)));
-        el(c,cx+bz.x,by,bz.r,bz.r); c.fill();
-      });
-    }
-
-    if(S.sugar>0){
-      const sa=clamp((S.sugar/8)*(1-A.mix*.85),0,.75);
-      const sh=Math.min(34, S.sugar*2.2);
-      const sg=c.createLinearGradient(0,bot-sh,0,bot);
-      sg.addColorStop(0,"rgba(245,195,80,0)"); sg.addColorStop(1,`rgba(235,175,55,${sa})`);
-      c.fillStyle=sg; c.fillRect(cx-bw,bot-sh,bw*2,sh);
-    }
-
-    const foam=S.tops["芝士奶蓋"];
-    if(foam>0){
-      const fh=Math.min(26, 10+foam*5)*(1-A.mix*.35);
-      const fg=c.createLinearGradient(0,sy,0,sy+fh);
-      fg.addColorStop(0,"rgba(255,252,244,.97)"); fg.addColorStop(1,"rgba(244,233,208,.9)");
-      c.fillStyle=fg; c.fillRect(cx-tw,sy-2,tw*2,fh);
-      c.fillStyle="rgba(255,255,255,.55)"; el(c,cx,sy,(tw+(bw-tw)*(sy-top)/HH)/2,3.5); c.fill();
-    }else{
-      c.fillStyle="rgba(255,255,255,.26)"; el(c,cx,sy,(tw+(bw-tw)*(sy-top)/HH)/2,3); c.fill();
-    }
-  }else if(S.sugar>0){
-    const sh=Math.min(32,S.sugar*2.5);
-    c.fillStyle="rgba(235,180,65,.78)"; c.fillRect(cx-bw/2,bot-sh,bw,sh);
-  }
-
-  A.items.forEach(it=>drawItem(c,it));
-
-  A.iceL.forEach((q,idx)=>{
-    if(q.overY!==undefined && idx>=14)return;
-    const baseRatio=A.iceL.length>10 ? clamp(idx/A.iceL.length,0,1) : 0;
-    const targetY=f>0
-      ? (A.iceL.length>10 ? clamp(sy + baseRatio*(bot-sy-14), top+6, bot-12) : Math.min(bot-q.sz/2, sy-q.sz*.22))
-      : bot-12-(idx%7)*14;
-    const x=cx+q.ox*bw+Math.sin(A.t*.9+q.ph)*2.5;
-    const y=targetY+Math.sin(A.t*1.6+q.ph)*2;
-    c.save(); c.translate(x,y); c.rotate(q.rot+Math.sin(A.t+q.ph)*.07);
-    c.fillStyle="rgba(215,242,255,.55)"; c.strokeStyle="rgba(255,255,255,.85)"; c.lineWidth=1.2;
-    c.beginPath(); c.roundRect(-q.sz/2,-q.sz/2,q.sz,q.sz,4); c.fill(); c.stroke();
-    c.fillStyle="rgba(255,255,255,.55)"; c.fillRect(-q.sz/2+3,-q.sz/2+3,q.sz*.35,3);
-    c.restore();
-  });
-
-  c.restore();
-
-  cupPath(c); c.strokeStyle="rgba(255,255,255,.65)"; c.lineWidth=2.5; c.stroke();
-  c.fillStyle="rgba(255,255,255,.18)";
-  c.beginPath(); c.moveTo(cx-tw/2+8,top+6); c.lineTo(cx-tw/2+17,top+6); c.lineTo(cx-bw/2+15,bot-6); c.lineTo(cx-bw/2+8,bot-6); c.fill();
-  c.strokeStyle="rgba(255,255,255,.5)"; c.lineWidth=1.5; el(c,cx,top,tw/2,5); c.stroke();
-  c.strokeStyle="rgba(255,255,255,.35)";
-  const my=bot-HH*.5; c.beginPath(); c.moveTo(cx+(tw+(bw-tw)*(my-top)/HH)/2-12,my); c.lineTo(cx+(tw+(bw-tw)*(my-top)/HH)/2,my); c.stroke();
-  c.restore();
-}
-
-const SKIN="#f0c9a4";
-function hand(c,x,y,g){c.fillStyle=SKIN;el(c,x,y,19,16);c.fill();for(let i=0;i<4;i++){el(c,x-13+i*9,y-(g?9:14),5,g?8:11);c.fill()}el(c,x+16,y+2,6,10);c.fill()}
-function arm(c,x,y,sx){c.lineCap="round";c.strokeStyle="#ece7df";c.lineWidth=46;c.beginPath();c.moveTo(sx,H+60);c.lineTo(x,y+10);c.stroke();hand(c,x,y,true)}
-
-const pP={x:285,y:268};
-function pw(lx,ly){const a=A.potAng,o=(1-A.potShow)*150;return[pP.x+lx*Math.cos(a)-ly*Math.sin(a),pP.y+o+lx*Math.sin(a)+ly*Math.cos(a)]}
-function drawPot(c){
-  const o=(1-A.potShow)*150; c.save(); c.translate(pP.x,pP.y+o); c.rotate(A.potAng);
-  const col=ALL_LIQ[A.potKind]?.pot||"#c9a877";
-  c.fillStyle=col; c.strokeStyle=col;
-  el(c,0,0,30,22); c.fill();
-  c.beginPath(); c.moveTo(-24,-4); c.lineTo(-41,-13); c.lineTo(-36,-2); c.closePath(); c.fill();
-  c.fillStyle=shadeCol(col,-25); el(c,0,-20,14,6); c.fill(); el(c,0,-27,4,4); c.fill();
-  c.lineWidth=5; c.beginPath(); c.arc(34,0,12,-1.2,1.2); c.stroke();
-  c.fillStyle="rgba(255,255,255,.35)"; el(c,-10,-6,6,10); c.fill();
-  c.restore();
-}
-function shakerCY(){return 372+Math.sin(A.phase)*(16+10*A.energy)}
-function drawShaker(c,cy,al){c.save();c.globalAlpha=al;
-  let g=c.createLinearGradient(205,0,275,0);g.addColorStop(0,"#7d8590");g.addColorStop(.35,"#f1f4f7");g.addColorStop(.7,"#aab1ba");g.addColorStop(1,"#606771");
-  c.fillStyle=g;c.beginPath();c.moveTo(208,cy-44);c.lineTo(272,cy-44);c.lineTo(262,cy+48);c.lineTo(218,cy+48);c.closePath();c.fill();
-  c.beginPath();c.moveTo(214,cy-44);c.lineTo(266,cy-44);c.lineTo(254,cy-68);c.lineTo(226,cy-68);c.closePath();c.fill();
-  c.fillStyle="#9aa2ac";el(c,240,cy-74,10,8);c.fill();c.fillStyle="rgba(0,0,0,.18)";c.fillRect(208,cy-46,64,4);c.restore()}
-function drawParts(c){A.parts.forEach(p=>{c.globalAlpha=clamp(p.life/(p.max||1),0,1);
-  if(p.h){c.fillStyle="#ff5c93";c.font="bold 18px sans-serif";c.textAlign="center";c.fillText("♥",p.x,p.y)}else{c.fillStyle=p.col;el(c,p.x,p.y,p.s,p.s);c.fill()}});c.globalAlpha=1}
-
-function draw(){
-  const c=ctx; c.clearRect(0,0,W,H);
-  drawBG(c); drawCustomer(c); drawCounter(c);
-  if(!(A.shakeShow>.5)&&!A.drank){
-    const p=ease(A.serve), s=1-.35*p;
-    c.save(); c.translate(0,-70*p); c.translate(240,440); c.scale(s,s); c.translate(-240,-440);
-    drawCupFull(c,true); c.restore();
-  }
-  if(A.potShow>.02){
-    drawPot(c);
-    if(A.pour&&!locked&&tot()<CAP-.05){
-      const[sx,sy0]=pw(-39,-11), f=Math.min(1,tot()/CAP), sy=CUP.bot-(CUP.bot-CUP.top)*f, col=baseCol(A.pour.kind);
-      c.strokeStyle=rgb(col,.92); c.lineWidth=5; c.lineCap="round"; c.beginPath();
-      for(let y=sy0;y<=sy;y+=5){const x=sx+Math.sin(y*.3+A.t*30)*1.2;y===sy0?c.moveTo(x,y):c.lineTo(x,y)}
-      c.stroke();
-    }
-  }
-  if(A.shakeShow>.05){const cy=shakerCY();for(let k=3;k>=1;k--)drawShaker(c,372+Math.sin(A.phase-k*.4)*(16+10*A.energy),.12*A.shakeShow);drawShaker(c,cy,A.shakeShow)}
-  arm(c,A.hl[0],A.hl[1],70); arm(c,A.hr[0],A.hr[1],410);
-  drawParts(c);
-  if(A.panel){
-    pc.clearRect(0,0,170,200); pc.save();
-    pc.translate(-203,-328); pc.scale(1.2,1.2);
-    drawCupFull(pc,true); pc.restore();
-  }
-}
-
-function update(dt){
-  A.t+=dt; A.talkT=Math.max(0,A.talkT-dt); A.moodT+=dt;
-  A.nextBlink-=dt; if(A.nextBlink<=0){A.blink=.12;A.nextBlink=rnd(2,4.5)} A.blink=Math.max(0,A.blink-dt);
-  const pouring=A.pour&&!locked&&tot()<CAP-.05, k=Math.min(1,dt*10);
-  if(pouring){
-    pour(A.pour.kind,RATE*dt);
-    if(Math.random()<.65){
-      const[sx]=pw(-39,-11), f=Math.min(1,tot()/CAP);
-      A.parts.push({x:sx+rnd(-3,3),y:CUP.bot-(CUP.bot-CUP.top)*f,vx:rnd(-40,40),vy:rnd(-90,-30),life:.4,max:.4,s:1.8,col:rgb(baseCol(A.pour.kind),.85)});
-    }
-  }
-  A.potShow+=((pouring?1:0)-A.potShow)*k; A.potAng+=((pouring?-.55:0)-A.potAng)*k;
-  A.energy=Math.max(0,A.energy-dt*.9); A.phase+=dt*(11+A.energy*7);
-  A.shakeShow+=((A.energy>.05?1:0)-A.shakeShow)*Math.min(1,dt*12);
-  A.mix+=(Math.min(1,S.shake/6)-A.mix)*Math.min(1,dt*3);
-  if(A.serve>0&&A.serve<1) A.serve=Math.min(1,A.serve+dt/.9);
-
-  const targetIce=Math.min(48, S.ice*2);
-  while(A.iceL.length<targetIce){
-    const idx=A.iceL.length;
-    const isOver=idx>=18;
-    A.iceL.push({
-      ox:rnd(-.33,.33), ph:rnd(0,6), sz:rnd(15,20), rot:rnd(-.45,.45),
-      overY: isOver ? CUP.top - 4 - Math.min(22, (idx-18)*.9) : undefined
-    });
-  }
-  while(A.iceL.length>targetIce) A.iceL.pop();
-
-  if(hasLiq("氣泡水") && A.fizz.length<22){
-    while(A.fizz.length<22) A.fizz.push({x:rnd(-34,34),off:rnd(0,120),r:rnd(1.2,2.8)});
-  }
-
-  A.items.forEach(it=>{it.vy+=900*dt;it.y+=it.vy*dt;if(it.y>=it.rest){it.y=it.rest;it.vy=Math.abs(it.vy)>60?-it.vy*.35:0}});
-  if(A.energy>.05){for(let i=0;i<2;i++)A.parts.push({x:240+rnd(-30,30),y:shakerCY()-70,vx:rnd(-70,70),vy:rnd(-200,-80),life:.8,max:.8,s:rnd(1.5,3.2),col:rgb(avgCol(),.85)})}
-  if(A.mood==="love"){A.hearts-=dt;if(A.hearts<=0){A.hearts=.18;A.parts.push({h:1,x:240+rnd(-55,55),y:82,vx:rnd(-10,10),vy:-45,life:1.6,max:1.6})}}
-  A.parts.forEach(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.h)p.vy+=500*dt});
-  A.parts=A.parts.filter(p=>p.life>0);
-
-  let L=[130,468+Math.sin(A.t*2)*3], R=[350,468+Math.sin(A.t*2+1)*3];
-  if(A.shakeShow>.4){const cy=shakerCY();L=[203,cy+12];R=[277,cy+12]}
-  else if(A.potShow>.3) R=pw(32,-4);
-  else if(A.serve>0&&!A.drank) R=[304,430-70*ease(A.serve)];
-  const hk=Math.min(1,dt*14);
-  A.hl[0]+=(L[0]-A.hl[0])*hk; A.hl[1]+=(L[1]-A.hl[1])*hk;
-  A.hr[0]+=(R[0]-A.hr[0])*hk; A.hr[1]+=(R[1]-A.hr[1])*hk;
-
-  const T=tot(), tt={}; S.layers.forEach(l=>tt[l.k]=(tt[l.k]||0)+l.ml);
-  const topSum=Object.values(S.tops).reduce((a,b)=>a+b,0);
-  const str=`${Math.round(T)} / ${CAP} ml`+(T?"　"+Object.keys(tt).map(k=>k+Math.round(tt[k])).join(" "):"")+(topSum?`　料×${topSum}`:"")+(S.shake?`　搖${S.shake}下`:"");
-  if(str!==A.statStr && !locked){A.statStr=str;$("stat").textContent=str}
-  $("sugarTxt").textContent=`糖漿 ${S.sugar} 下（${sugarLabel(S.sugar)}）`;
-  $("iceTxt").textContent=`冰塊 ${S.ice} 勺（${iceLabel(S.ice)}）`;
-}
-let lastTs=0; function frame(ts){const dt=Math.min(.05,(ts-(lastTs||ts))/1000);lastTs=ts;update(dt);draw();requestAnimationFrame(frame)}
-
-// ========== 音效 ==========
-let AC;
-function snd(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
-  const n=AC.sampleRate*.18|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
-  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
-  const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=3500+Math.random()*2500;f.Q.value=.7;
-  const g=AC.createGain();g.gain.value=.45;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
-
-// ========== 按鈕綁定與互動 ==========
-function holdPour(btn,kind){
-  const on=e=>{e.preventDefault();if(locked)return;A.pour={kind};A.potKind=kind;btn.classList.add("hold");try{snd()}catch(_){}};
-  const off=()=>{A.pour=null;btn.classList.remove("hold")};
-  btn.addEventListener("pointerdown",on);
-  ["pointerup","pointerleave","pointercancel"].forEach(ev=>btn.addEventListener(ev,off));
-  btn.addEventListener("contextmenu",e=>e.preventDefault());
-}
-
-for(const k in BASES){
-  const b=document.createElement("button");
-  b.textContent=k; b.style.borderLeft=`8px solid ${BASES[k].c}`;
-  $("teas").appendChild(b); holdPour(b,k);
-}
-for(const k in MIXERS){
-  const b=document.createElement("button");
-  b.textContent=k; b.style.borderLeft=`8px solid ${MIXERS[k].c}`;
-  $("mixers").appendChild(b); holdPour(b,k);
-}
-TOPN.forEach(k=>{
-  const b=document.createElement("button"); b.textContent=k;
-  if(k==="芝士奶蓋")b.style.borderBottom="3px solid #f7ecd9";
-  $("tops").appendChild(b);
-  b.onclick=()=>{
-    if(locked)return;
-    S.tops[k]++;
-    if(k==="芝士奶蓋"){try{snd()}catch(_){};return}
-    if(A.items.length>=48)return;
-    const n=A.items.length;
-    A.items.push({k,x:CUP.cx+rnd(-1,1)*(CUP.bw/2-13),y:CUP.top-28,vy:0,rest:CUP.bot-8-Math.floor(n/6)*9,r:rnd(0,3)});
-  };
-});
-
-function bindRepeat(btn, fn){
-  let tm, iv;
-  const start=e=>{
-    e.preventDefault(); if(locked)return; fn();
-    tm=setTimeout(()=>{iv=setInterval(()=>{if(!locked)fn()},75)},320);
-  };
-  const stop=()=>{clearTimeout(tm);clearInterval(iv)};
+function bindHoldPour(btn, key){
+  const start=e=>{e.preventDefault();if(locked)return;activePour=key;btn.classList.add("hold");};
+  const stop=()=>{activePour=null;btn.classList.remove("hold");};
   btn.addEventListener("pointerdown",start);
-  ["pointerup","pointerleave","pointercancel"].forEach(ev=>btn.addEventListener(ev,stop));
-  btn.addEventListener("contextmenu",e=>e.preventDefault());
+  btn.addEventListener("pointerup",stop);
+  btn.addEventListener("pointerleave",stop);
+  btn.addEventListener("pointercancel",stop);
 }
-$("s0").onclick=()=>{if(!locked)S.sugar=0};
-bindRepeat($("sM"),()=>{S.sugar=Math.max(0,S.sugar-1)});
-bindRepeat($("sP"),()=>{S.sugar=S.sugar+1});
-$("sP5").onclick=()=>{if(!locked)S.sugar+=5};
 
-$("i0").onclick=()=>{if(!locked)S.ice=0};
-bindRepeat($("iM"),()=>{S.ice=Math.max(0,S.ice-1)});
-bindRepeat($("iP"),()=>{S.ice=S.ice+1});
-$("iP5").onclick=()=>{if(!locked)S.ice+=5};
-
-$("shakeBtn").addEventListener("pointerdown",e=>{
-  e.preventDefault(); if(locked)return;
-  S.shake++; A.energy=Math.min(3,A.energy+.8); snd(); setTimeout(snd,90);
-  navigator.vibrate&&navigator.vibrate(15);
+Object.keys(BASES).forEach(k=>{const b=document.createElement("button");b.textContent=k;bindHoldPour(b,k);$("teas").appendChild(b)});
+Object.keys(MIXERS).forEach(k=>{const b=document.createElement("button");b.textContent=k;bindHoldPour(b,k);$("mixers").appendChild(b)});
+TOPN.forEach(k=>{
+  const b=document.createElement("button");b.textContent=k;
+  b.onclick=()=>{if(locked)return;S.tops[k]=(S.tops[k]||0)+1;updateUI();};
+  $("tops").appendChild(b);
 });
-$("resetBtn").onclick=()=>{
-  if(!locked&&confirm("確定倒掉重做？")){S=fresh();A.items=[];A.iceL=[];A.fizz=[];A.mix=0;$("stat").textContent="已清空重做！"}
-};
-$("swapBtn").onclick=()=>{if(!locked)nextCustomerFlow()};
 
-// ========== 後端代打評分 + 離線試算備援 ==========
-const SYS=`你是手搖飲店裡的「客人」本人，要依自己的人設、點單內容與隱藏偏好，對店員剛做好的飲料給出主觀評價。
-評分四維度（滿分）：配比40（茶底/奶類/糖/冰/配料是否符合點單）、成品30（整體搭配是否合常理且達成期望）、狀態20（液量是否合理、是否搖勻、冰量與溫度感）、手法10（搖晃與出杯完整度）。total_score必須等於四項加總。
+$("s0").onclick=()=>{if(!locked){S.sugar=0;updateUI()}};
+$("sM").onclick=()=>{if(!locked){S.sugar=Math.max(0,S.sugar-1);updateUI()}};
+$("sP").onclick=()=>{if(!locked){S.sugar+=1;updateUI()}};
+$("sP5").onclick=()=>{if(!locked){S.sugar+=5;updateUI()}};
+$("i0").onclick=()=>{if(!locked){S.ice=0;updateUI()}};
+$("iM").onclick=()=>{if(!locked){S.ice=Math.max(0,S.ice-1);updateUI()}};
+$("iP").onclick=()=>{if(!locked){S.ice+=1;updateUI()}};
+$("iP5").onclick=()=>{if(!locked){S.ice+=5;updateUI()}};
+$("shakeBtn").onclick=()=>{if(!locked){S.shake=clamp(S.shake+25,0,100);updateUI()}};
+$("resetBtn").onclick=()=>{if(!locked){S=fresh();updateUI()}};
+$("swapBtn").onclick=nextCustomerFlow;
 
-重要判斷規則：
-1. 【一般點單 vs 奇葩整活點單】：
-   - 若這是一般點單：總液體量低於450ml應視為偷工減料大幅扣分；若遇未指定的黑暗料理（如綠茶+布丁+檸檬片、鮮奶+檸檬汁等）給20分以下並崩潰吐槽。
-   - 若客人點單本身就是「奇葩整活／極限測試」（例如要求加15勺冰塊、糖加20勺、茶只要一點點意思一下、無糖無冰加三份珍珠、冰塊滿出來等）：只要店員真的照客人的奇葩要求做出來（包含液量很少或極限糖冰），就不可用「偷工減料/黑暗料理」去扣分，反而要給高分稱讚店員真敢做，並在 comment 中生動演出喝下去後的極限衝擊感！
-2. 【未搖勻抓包】：有加糖漿(>0)或鮮奶/奶精類，但搖晃次數小於3次（且客人沒要求不搖）：吐槽沒搖勻，第一口甜死/奶膩、後面像水，扣除狀態與手法分。
-3. 【偏好與禁忌】：若違反客人明確要求或隱藏偏好（如點無糖卻加糖、不要奶卻加鮮奶/奶蓋、指定某茶底或配料卻弄錯），依嚴重程度大幅扣分。
-
-rarity依總分：90~100為UR、80~89為SSR、65~79為SR、45~64為R、0~44為N。
-drink_title：為這杯飲料取的創意名（12字內）；tagline：一句詩意或搞笑短評（25字內）；comment：客人喝完的口語反應，完全符合人設，2~4句。
-flavor_radar（各0~100）為實際喝起來的風味：sweet依糖漿與冬瓜/黑糖/布丁甜度、sour依檸檬汁/檸檬片/洛神/多多酸感、tea依茶底比例、ice依冰塊勺數（10勺以上接近100）、richness依鮮奶/奶蓋/芋頭/可可/配料豐富度。
-只回傳純JSON，不要markdown、不要多餘文字，格式：
-{"total_score":93,"rarity":"UR","drink_title":"...","tagline":"...","comment":"...","stats":{"ratio":38,"craft":28,"state":17,"technique":10},"flavor_radar":{"sweet":70,"sour":40,"tea":85,"ice":60,"richness":50}}`;
-
-function payload(){
-  const tt={}; S.layers.forEach(l=>{tt[l.k]=(tt[l.k]||0)+l.ml});
-  const activeTops={}; for(const k of TOPN){if(S.tops[k]>0)activeTops[k]=S.tops[k]}
-  return{
-    客人:{名字:cur.name,點單類型:cur.style||"一般",口語點單:cur.order_text,個性:cur.personality,私下偏好:cur.secret_preference},
-    玩家製作數據:{
-      液體配方:Object.fromEntries(Object.entries(tt).map(([k,v])=>[k,Math.round(v)+"ml"])),
-      總液體量:Math.round(tot())+"ml（滿杯700ml）",
-      配料份數:Object.keys(activeTops).length?activeTops:"無加料",
-      糖漿次數:`${S.sugar}下（${sugarLabel(S.sugar)}）`,
-      冰塊勺數:`${S.ice}勺（${iceLabel(S.ice)}）`,
-      搖晃次數:S.shake,
-      倒入順序:S.layers.map(l=>l.k+Math.round(l.ml)+"ml").join(" → ")
-    }
-  };
+function toRarity(score){
+  if(score>=92)return"UR";
+  if(score>=82)return"SSR";
+  if(score>=70)return"SR";
+  if(score>=55)return"R";
+  return"N";
 }
 
-function normalizeResult(j){
-  const st=j.stats||{}, mx=[40,30,20,10], ks=["ratio","craft","state","technique"];
-  const stats=ks.map((k,i)=>clamp(Math.round(Number(st[k])||0),0,mx[i])), total=stats.reduce((a,b)=>a+b,0);
-  let rar=String(j.rarity||"").toUpperCase();
-  if(!["UR","SSR","SR","R","N"].includes(rar))rar=total>=90?"UR":total>=80?"SSR":total>=65?"SR":total>=45?"R":"N";
-  const fr=j.flavor_radar||{};
-  return{
-    total, rar, stats,
-    title:String(j.drink_title||"神祕特調"),
-    tag:String(j.tagline||""),
-    comment:String(j.comment||"……"),
-    radar:["sweet","sour","tea","ice","richness"].map(k=>clamp(Number(fr[k])||0,0,100))
-  };
-}
-
-async function grade(){
-  const raw=await callJudge(SYS, JSON.stringify(payload(),null,1), 20000);
-  const j=parseJsonPayload(raw);
-  return normalizeResult(j);
-}
-
-// 離線備援試算（當後端無法連線時可由玩家選擇直接結算）
 function localFallbackGrade(){
-  const T=tot(), hasMilk=hasLiq("鮮奶")||hasLiq("黑糖鮮奶")||hasLiq("芋頭鮮奶");
-  const isPrank=cur.style==="奇葩整活";
-  let ratio=30, craft=23, state=16, tech=8;
-  if(!isPrank && T<450){ratio-=15; state-=10;}
-  if((S.sugar>0||hasMilk) && S.shake<3){state-=6; tech-=4;}
-  if(S.shake>=3) tech=10;
-  if(/無糖/.test(cur.order_text) && S.sugar>0) ratio-=18;
-  if(/去冰/.test(cur.order_text) && S.ice>0) ratio-=15;
-  if(/不要奶/.test(cur.order_text) && (hasMilk||S.tops["芝士奶蓋"]>0)) ratio-=15;
-  const stats=[clamp(ratio,0,40),clamp(craft,0,30),clamp(state,0,20),clamp(tech,0,10)];
-  const total=stats.reduce((a,b)=>a+b,0);
-  const rar=total>=90?"UR":total>=80?"SSR":total>=65?"SR":total>=45?"R":"N";
-  const mainBase=S.layers[0]?.k||"極限";
-  const comment=total>=80
-    ? "喝起來很有水準耶！比例跟口感都有抓到我想要的感覺，這杯可以！"
-    : total>=55
-      ? "嗯…整體算還可以喝啦，不過好像跟我點的味道或搖勻程度有點小落差。"
-      : "這杯跟我想像的完全不一樣啊…是不是份量或甜度冰塊不小心手滑了？";
-  const sweet=clamp(S.sugar*16+(hasLiq("冬瓜茶")||hasLiq("黑糖鮮奶")?20:0),0,100);
-  const sour=clamp((hasLiq("檸檬汁")?60:0)+(S.tops["檸檬片"]*25)+(hasLiq("洛神花茶")?35:0)+(hasLiq("多多特調")?30:0),0,100);
-  const tea=clamp(T?Math.round((S.layers.filter(l=>l.k in BASES).reduce((a,b)=>a+b.ml,0)/T)*100):0,0,100);
-  const ice=clamp(S.ice*18,0,100);
-  const rich=clamp((hasMilk?50:15)+Object.values(S.tops).reduce((a,b)=>a+b,0)*15,0,100);
-  return{total,rar,stats,title:`${mainBase}特調`,tag:"門市離線試算結算",comment,radar:[sweet,sour,tea,ice,rich]};
+  const hasDrink=tot()>0||S.ice>0||S.sugar>0||Object.values(S.tops).some(v=>v>0);
+  const total=hasDrink?72:35;
+  return{
+    total,
+    rar:toRarity(total),
+    title:hasDrink?"誠意試算特調":"空白杯子",
+    tag:`離線試算・${cur.style||"熟客"}`,
+    comment:hasDrink?"這杯我先試喝看看，整體風味算有到位！":"咦？杯子裡好像還沒裝好東西耶……",
+    stats:[28,21,14,9],
+    radar:[clamp(S.sugar*10,10,95),60,75,clamp(S.ice*10,15,95),clamp(Math.round(tot()/7),20,95)]
+  };
 }
 
 async function finishServeWithResult(r){
-  A.drank=true; A.moodT=0;
-  A.mood=r.total>=80?"love":r.total>=50?"meh":"sick";
-  A.shock=S.ice>=10?"ice":S.sugar>=10?"sugar":"none";
-  await sleep(2200); showResult(r);
+  drawPreviewCup();
+  radar(r.radar);
+  $("rBadge").textContent=r.rar;
+  $("rBadge").style.background=RAR[r.rar]||RAR.R;
+  $("rTitle").textContent=r.title;
+  $("rTag").textContent=r.tag;
+  $("rCom").textContent=cur.name+"：「"+r.comment+"」";
+  const mx=[40,30,20,10];
+  for(let i=0;i<4;i++){
+    $("b"+i).style.width="0";
+    $("v"+i).textContent=r.stats[i]+" /"+mx[i];
+  }
+  $("rScore").innerHTML="0<small> 分</small>";
+  $("resMask").classList.add("show");
+  setTimeout(()=>{
+    for(let i=0;i<4;i++)$("b"+i).style.width=clamp(r.stats[i]/mx[i]*100,0,100)+"%";
+  },80);
+  const t0=performance.now();
+  (function cnt(){
+    const p=Math.min(1,(performance.now()-t0)/1000);
+    $("rScore").innerHTML=Math.round(r.total*ease(p))+"<small> 分</small>";
+    if(p<1)requestAnimationFrame(cnt);
+  })();
 }
 
 async function serve(){
   if(locked)return;
-  if(tot()<=0 && S.ice<=0 && S.sugar<=0){$("stat").textContent="杯子是空的，先放點東西吧！";return}
-  locked=true; A.pour=null; A.serve=.0001;
-  let r, err; const t0=performance.now();
+  locked=true;
   $("stat").textContent="封膜完成，客人正在品嚐…";
-  try{r=await grade()}catch(e){err=e}
-  await sleep(Math.max(0,1500-(performance.now()-t0)));
-  if(err){
-    $("errTxt").textContent=`無法取得雲端評分結果（${err.message}）。你可以按「重試」，或使用「離線試算結算」先看本杯成果！`;
+  const drinkSummary={
+    layers:S.layers,
+    totalMl:Math.round(tot()),
+    toppings:Object.fromEntries(Object.entries(S.tops).filter(([,v])=>v>0)),
+    sugarPumps:S.sugar,
+    sugarLabel:sugarLabel(S.sugar),
+    iceScoops:S.ice,
+    iceLabel:iceLabel(S.ice),
+    shakePercent:Math.round(S.shake)
+  };
+  const sys=`你是台灣手搖飲店評分系統。請根據客人點單與玩家飲料回傳純JSON：
+{"score":85,"verdict":"不錯","comment":"一到兩句口語評語","reason":"一句話說明給分原因"}
+verdict 只能是：非常滿意、不錯、普通、不滿意、很生氣。`;
+  const userPrompt=`客人稱呼：${cur.name}
+點單：${cur.order_text}
+個性：${cur.personality||""}
+隱藏偏好：${cur.secret_preference||""}
+飲料內容：${JSON.stringify(drinkSummary)}`;
+  try{
+    const raw=await callJudge(sys, userPrompt, 18000);
+    const j=parseJsonPayload(raw);
+    const score=clamp(Math.round(Number(j.score)??75),0,100);
+    const verdict=j.verdict||(score>=90?"非常滿意":score>=70?"不錯":score>=50?"普通":score>=30?"不滿意":"很生氣");
+    const comment=j.comment||"這杯我喝完了！";
+    const reason=j.reason||"已依點單完成評價。";
+    await finishServeWithResult({
+      total:score,
+      rar:toRarity(score),
+      title:verdict,
+      tag:reason,
+      comment,
+      stats:[
+        Math.round(score*0.4),
+        Math.round(score*0.3),
+        Math.round(score*0.2),
+        Math.round(score*0.1)
+      ],
+      radar:[clamp(S.sugar*10,15,95),65,75,clamp(S.ice*10,15,95),clamp(Math.round(tot()/7),20,95)]
+    });
+  }catch(err){
+    $("errTxt").textContent="無法取得雲端評分結果（"+(err?.message||"未知錯誤")+"）。你可以按「重試」，或使用「離線試算結算」先看本杯成果！";
     $("errMask").classList.add("show");
-    return;
   }
-  await finishServeWithResult(r);
 }
+
 $("serveBtn").onclick=serve;
 $("retry").onclick=()=>{$("errMask").classList.remove("show");locked=false;serve()};
 $("offlineGrade").onclick=async()=>{$("errMask").classList.remove("show");$("stat").textContent="使用離線試算評分中…";await finishServeWithResult(localFallbackGrade())};
-$("backBar").onclick=()=>{$("errMask").classList.remove("show");locked=false;A.serve=0;$("stat").textContent=""};
+$("backBar").onclick=()=>{$("errMask").classList.remove("show");locked=false;$("stat").textContent="已回到吧台"};
 
-// ========== 結算畫面 ==========
 const RAR={
   UR:"linear-gradient(135deg,#fff3b0,#f5b800,#c47d00)",
   SSR:"linear-gradient(135deg,#f0d6ff,#b05cff,#6a2fc2)",
@@ -1219,22 +515,6 @@ function radar(vals){
   r.fillStyle="rgba(240,180,41,.4)"; r.fill(); r.strokeStyle="#f0b429"; r.lineWidth=2; r.stroke();
   r.fillStyle="#f3e6d3"; r.font="12px sans-serif"; r.textAlign="center"; r.textBaseline="middle";
   names.forEach((n,i)=>{const[x,y]=pt(i,1.22);r.fillText(n+" "+Math.round(vals[i]),x,y)});
-}
-function showResult(r){
-  A.panel=true; radar(r.radar);
-  $("rBadge").textContent=r.rar; $("rBadge").style.background=RAR[r.rar];
-  $("rTitle").textContent=r.title; $("rTag").textContent=r.tag;
-  $("rCom").textContent=cur.name+"：「"+r.comment+"」";
-  const mx=[40,30,20,10];
-  for(let i=0;i<4;i++){$("b"+i).style.width="0";$("v"+i).textContent=r.stats[i]+" /"+mx[i]}
-  $("rScore").innerHTML="0<small> 分</small>"; $("resMask").classList.add("show");
-  setTimeout(()=>{for(let i=0;i<4;i++)$("b"+i).style.width=r.stats[i]/mx[i]*100+"%"},80);
-  const t0=performance.now();
-  (function cnt(){
-    const p=Math.min(1,(performance.now()-t0)/1000);
-    $("rScore").innerHTML=Math.round(r.total*ease(p))+"<small> 分</small>";
-    if(p<1)requestAnimationFrame(cnt);
-  })();
 }
 $("nextBtn").onclick=()=>{
   $("resMask").classList.remove("show");
