@@ -2,7 +2,7 @@
 // 前端把「客人資料 + 玩家做的飲料」傳到這裡，
 // 這裡再用藏在後台的金鑰去問 Gemini，最後把評分 JSON 回給前端。
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
 function reply(statusCode, body) {
 return {
