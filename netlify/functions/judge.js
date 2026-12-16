@@ -80,61 +80,56 @@ exports.handler = async (event) => {
     return reply(400, { error: "缺少客人點單或玩家飲料資料" });
   }
 
-  const prompt = `
-你是台灣手搖飲店的客人，正在評價店員剛做好的飲料。請完全用繁體中文、口語自然，不要太生硬。
-
-稱呼：${customerName}
-點單要求：${orderText}
-講話個性：${personality}
-隱藏偏好：${secretPreference}
-
-${drinkText}
-
-1. 依照點單要求評分：口味、茶底/特調、配料、甜度、冰塊有沒有符合。
-2. 隱藏偏好也要算進去，但不要在評語裡直接說出「隱藏偏好」這四個字，要自然地反應出來。
-3. 糖和冰塊在遊戲裡無上限。如果客人就是故意點極端數量（例如 15 勺冰塊、20 勺糖），店員有照做就要給高分，不要用正常人口味扣分；沒照做才扣分。
-4. 如果客人點得很模糊（只講情境和口味條件），只要方向對、口感合理，就給不錯的分數，不要硬挑毛病。
-5. 評語要用這位客人的個性和口氣講話：滿意就稱讚，不滿意就吐槽或生氣，但不要人身攻擊。
-6. 分數 0 到 100：90 以上非常滿意，70-89 不錯，50-69 普通，30-49 不滿意，29 以下很生氣。
-
-只輸出 JSON，不要加任何說明文字，不要包在程式碼區塊裡，格式如下：
-{
-  "score": 85,
-  "verdict": "不錯",
-  "comment": "用客人個性講的一到兩句評語",
-  "reason": "一句話說明為什麼給這個分數，指出做對或做錯的地方"
-}
-verdict 只能從這五個選一個：非常滿意、不錯、普通、不滿意、很生氣。
-`.trim();
+  const prompt =
+    "你是台灣手搖飲店的客人，正在評價店員剛做好的飲料。請完全用繁體中文、口語自然，不要太生硬。\n\n" +
+    "稱呼：" + customerName + "\n" +
+    "點單要求：" + orderText + "\n" +
+    "講話個性：" + personality + "\n" +
+    "隱藏偏好：" + secretPreference + "\n\n" +
+    drinkText + "\n\n" +
+    "1. 依照點單要求評分：口味、茶底/特調、配料、甜度、冰塊有沒有符合。\n" +
+    "2. 隱藏偏好也要算進去，但不要在評語裡直接說出「隱藏偏好」這四個字，要自然地反應出來。\n" +
+    "3. 糖和冰塊在遊戲裡無上限。如果客人就是故意點極端數量（例如 15 勺冰塊、20 勺糖），店員有照做就要給高分，不要用正常人口味扣分；沒照做才扣分。\n" +
+    "4. 如果客人點得很模糊（只講情境和口味條件），只要方向對、口感合理，就給不錯的分數，不要硬挑毛病。\n" +
+    "5. 評語要用這位客人的個性和口氣講話：滿意就稱讚，不滿意就吐槽或生氣，但不要人身攻擊。\n" +
+    "6. 分數 0 到 100：90 以上非常滿意，70-89 不錯，50-69 普通，30-49 不滿意，29 以下很生氣。\n\n" +
+    "只輸出 JSON，不要加任何說明文字，不要包在程式碼區塊裡，格式如下：\n" +
+    '{\n' +
+    '  "score": 85,\n' +
+    '  "verdict": "不錯",\n' +
+    '  "comment": "用客人個性講的一到兩句評語",\n' +
+    '  "reason": "一句話說明為什麼給這個分數，指出做對或做錯的地方"\n' +
+    "}\n" +
+    "verdict 只能從這五個選一個：非常滿意、不錯、普通、不滿意、很生氣。";
 
   let lastErrorMessage = "所有候選模型皆無法使用";
 
   for (const modelName of CANDIDATE_MODELS) {
     try {
-      const response = await fetch(
-        `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(
-          modelName
-        )}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey,
+      const endpoint =
+        "[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)" +
+        encodeURIComponent(modelName) +
+        ":generateContent";
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.7,
+            responseMimeType: "application/json",
           },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.7,
-              responseMimeType: "application/json",
-            },
-          }),
-        }
-      );
+        }),
+      });
 
       const result = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        lastErrorMessage = `[${modelName}] ${result?.error?.message || response.statusText}`;
+        lastErrorMessage = "[" + modelName + "] " + (result?.error?.message || response.statusText);
         continue;
       }
 
@@ -166,14 +161,11 @@ verdict 只能從這五個選一個：非常滿意、不錯、普通、不滿意
         reason: judged.reason || "",
       });
     } catch (error) {
-      lastErrorMessage = `[${modelName}] ${error.message}`;
+      lastErrorMessage = "[" + modelName + "] " + error.message;
     }
   }
 
   return reply(200, {
     score: 75,
     verdict: "不錯",
-    comment: "這杯我喝完了，口味整體還行，下次再來試試看！",
-    reason: `雲端評分暫時遇到格式波動（${lastErrorMessage}），已自動提供保底評分。`,
-  });
-};
+    comment: "這杯我喝完了，口味整體還行，下次再來試試
