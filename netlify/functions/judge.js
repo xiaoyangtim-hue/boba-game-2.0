@@ -59,6 +59,12 @@ exports.handler = async function (event) {
   var sysInstruction = typeof data.systemInstruction === "string" ? data.systemInstruction : "";
   var directPrompt = typeof data.prompt === "string" ? data.prompt : "";
 
+  // 判斷這次是「生新客人」還是「飲料評分」
+  var isCustomerGen =
+    sysInstruction.indexOf("客人生成器") !== -1 ||
+    sysInstruction.indexOf("order_text") !== -1 ||
+    directPrompt.indexOf("類型的客人") !== -1;
+
   var customer = data.customer || {};
   var drink = data.drink || data.recipe || data.playerDrink || {};
   var customerName = customer.name || data.customerName || "客人";
@@ -104,7 +110,7 @@ exports.handler = async function (event) {
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: finalPrompt }] }],
           generationConfig: {
-            temperature: 0.7,
+            temperature: isCustomerGen ? 1.0 : 0.7,
             responseMimeType: "application/json"
           }
         })
@@ -123,6 +129,24 @@ exports.handler = async function (event) {
       }
 
       var judged = parseJsonText(replyText);
+
+      // 分流 1：生新客人 → 直接回傳客人 JSON
+      if (isCustomerGen) {
+        if (judged && judged.name && judged.order_text) {
+          return reply(200, {
+            name: String(judged.name).slice(0, 20),
+            style: String(judged.style || "隨機"),
+            order_text: String(judged.order_text),
+            personality: String(judged.personality || "隨和自然"),
+            secret_preference: String(judged.secret_preference || "重視點單準確度與搖勻口感")
+          });
+        }
+        // 萬一沒拿到客人欄位就繼續試下一個模型
+        lastError = "[" + modelName + "] 未回傳完整客人欄位";
+        continue;
+      }
+
+      // 分流 2：飲料評分 → 維持原本格式
       var numScore = Number(judged.score);
       if (isNaN(numScore)) numScore = 70;
       var score = Math.max(0, Math.min(100, Math.round(numScore)));
@@ -137,6 +161,17 @@ exports.handler = async function (event) {
     } catch (err) {
       lastError = "[" + modelName + "] " + (err && err.message ? err.message : String(err));
     }
+  }
+
+  // 所有模型都失敗時的保底回傳
+  if (isCustomerGen) {
+    return reply(200, {
+      name: "剛路過的神秘茶客",
+      style: "條件",
+      order_text: "給我一杯喝起來順口、不會太甜的茶，冰塊少一點。",
+      personality: "語氣神秘但很好相處。",
+      secret_preference: "雲端暫時波動（" + lastError + "），重視茶味與低糖。"
+    });
   }
 
   return reply(200, {
