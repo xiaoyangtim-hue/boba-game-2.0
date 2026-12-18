@@ -1,665 +1,740 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>第一人稱手搖飲店員模擬器</title>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第一人稱手搖飲店員模擬器 v3.0</title>
 <style>
-*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-body{margin:0;background:#140f0c;color:#f3e6d3;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
-.app{max-width:480px;margin:0 auto;padding:8px 8px 20px}
-.top{display:flex;gap:8px;align-items:flex-start}
-.say{flex:1;background:#2a2019;border:1px solid #523e2e;border-radius:14px;padding:8px 12px;font-size:13px;line-height:1.5;box-shadow:0 4px 12px #0005}
-.say-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px}
-.say b{color:#f5c26b;font-size:15px}
-.ctag{font-size:10px;padding:1px 6px;border-radius:8px;background:#3e2f23;color:#d6bc96;border:1px solid #634b36}
-.top-btns{display:flex;flex-direction:column;gap:5px}
-button{font-family:inherit;cursor:pointer;border:1px solid #8a6a3c;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;background:linear-gradient(#4c3929,#2f2218);color:#f3e6d3;transition:transform .06s,filter .12s}
-button:active,button.hold{transform:translateY(2px);background:#6b4d2e}
-button:disabled{opacity:.55;cursor:not-allowed}
-.gear{font-size:12px;padding:8px 10px;white-space:nowrap}
-#stage{width:100%;aspect-ratio:480/500;border-radius:14px;display:block;margin-top:8px;background:#1b1511;box-shadow:0 6px 20px #0008;border:1px solid #3c2d21}
-.stat{text-align:center;font-size:12.5px;font-weight:700;margin:6px 0;color:#f5c26b;min-height:19px;line-height:1.4}
-.sec{background:#221913;border:1px solid #3e2f24;border-radius:12px;padding:8px;margin-bottom:6px}
-.sec h4{margin:0 0 6px;font-size:12px;color:#cfb58f;display:flex;justify-content:space-between;align-items:center}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-.grid.g4{grid-template-columns:repeat(4,1fr)}
-.grid button{padding:7px 4px;font-size:12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row{display:flex;flex-wrap:wrap;gap:6px}
-.row button{flex:1;min-width:60px}
-.step{display:flex;align-items:center;gap:5px;font-weight:700;font-size:13px;margin:4px 0}
-.step b{flex:1;min-width:120px}
-.step button{padding:6px 10px;font-size:13px}
-.step .zero{background:#2d221a;border-color:#5a4635;color:#cbb597;font-size:12px;padding:6px 8px}
-.big{flex:1;font-size:16px;padding:12px}
-#shakeBtn{background:linear-gradient(#5b7fa6,#37506f);border-color:#7ea3cc}
-#serveBtn{background:linear-gradient(#d9a441,#9a6b12);color:#1b1208;border-color:#f3c868}
-.mask{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:9;padding:12px;overflow:auto}
-.mask.show{display:flex}
-.modal{background:#201813;border:1px solid #6b4d2e;border-radius:18px;padding:16px;max-width:440px;width:100%;max-height:96vh;overflow:auto}
-.cvs{display:flex;gap:4px;justify-content:center;align-items:center}
-.badge{display:inline-block;font-weight:900;font-size:24px;padding:2px 22px;border-radius:30px;color:#2b1a00;text-shadow:0 1px 0 #fff8;letter-spacing:2px}
-#rTitle{font-size:23px;font-weight:900;text-align:center;margin:8px 0 2px;color:#ffe8b0}
-#rTag{text-align:center;font-size:13px;color:#c9b08a;font-style:italic}
-#rCom{background:#2e241c;border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.7;font-size:14px;-webkit-user-select:text;user-select:text}
-#rScore{text-align:center;font-size:62px;font-weight:900;line-height:1.1;background:linear-gradient(#fff2b0,#f0b429,#b47a0a);-webkit-background-clip:text;background-clip:text;color:transparent}
-#rScore small{font-size:22px}
-.bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0}
-.bar span:first-child{width:62px}.bar i{flex:1;height:10px;background:#3a2e25;border-radius:6px;overflow:hidden}
-.bar i u{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0b429,#ffe27a);border-radius:6px;transition:width 1s ease-out}
-.bar span:last-child{width:46px;text-align:right}
-</style></head><body>
-<div class="app">
-  <div class="top">
-    <div class="say">
-      <div class="say-head"><b id="cname"></b><span class="ctag" id="ctag">熟客</span></div>
-      <div id="order"></div>
-    </div>
-    <div class="top-btns">
-      <button class="gear" id="swapBtn">🔄 換客人</button>
-    </div>
-  </div>
-  <canvas id="stage"></canvas>
-  <div class="stat" id="stat"></div>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: linear-gradient(180deg, #fff7e8 0%, #ffe8c7 55%, #f7cf9b 100%);
+    color: #3b2a1a;
+    min-height: 100vh;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px 8px;
+    flex-wrap: wrap;
+  }
+  h1 { font-size: 24px; margin: 0; }
+  .version {
+    background: #8a5a2b;
+    color: #fff;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  .stats { font-weight: 700; background: rgba(255,255,255,.75); padding: 8px 14px; border-radius: 999px; }
+  #statusBar {
+    margin: 8px 20px 14px;
+    background: #3b2a1a;
+    color: #ffe8c7;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-weight: 700;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  #statusBar.warn { background: #9c2b2b; color: #fff; }
+  #statusBar.good { background: #2e6b34; color: #fff; }
+  main {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) minmax(320px, 1.2fr);
+    gap: 16px;
+    padding: 0 20px 24px;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: rgba(255,255,255,.88);
+    border: 2px solid rgba(138,90,43,.25);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 8px 24px rgba(90,55,20,.15);
+  }
+  .customer-face { font-size: 64px; text-align: center; line-height: 1.1; }
+  .customer-name { text-align: center; font-size: 20px; font-weight: 900; margin: 4px 0 10px; }
+  .speech {
+    position: relative;
+    background: #fff;
+    border: 2px solid #e5c99a;
+    border-radius: 16px;
+    padding: 14px;
+    font-size: 18px;
+    line-height: 1.6;
+    min-height: 92px;
+  }
+  .speech::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-bottom-color: #e5c99a;
+  }
+  .counter {
+    margin-top: 16px;
+    background: linear-gradient(180deg, #b07a45, #8a5a2b);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    color: #fff;
+  }
+  .cup {
+    width: 130px;
+    height: 180px;
+    margin: 0 auto 8px;
+    border: 4px solid rgba(255,255,255,.9);
+    border-top-width: 8px;
+    border-radius: 8px 8px 28px 28px;
+    position: relative;
+    overflow: hidden;
+    background: rgba(255,255,255,.25);
+  }
+  #cupFill {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 0%;
+    background: #ddd;
+    transition: height .25s ease, background .25s ease;
+  }
+  #cupIce, #cupToppings {
+    position: absolute;
+    left: 6px; right: 6px;
+    font-size: 15px;
+    line-height: 1.25;
+    word-break: break-all;
+    pointer-events: none;
+  }
+  #cupIce { top: 8px; }
+  #cupToppings { bottom: 8px; font-size: 12px; font-weight: 700; color: rgba(59,42,26,.85); }
+  #drinkSummary { font-weight: 800; line-height: 1.6; min-height: 52px; }
+  h2 { font-size: 17px; margin: 14px 0 8px; }
+  h2:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  button {
+    font: inherit;
+    border: 2px solid #d9b77c;
+    background: #fffaf0;
+    color: #3b2a1a;
+    border-radius: 12px;
+    padding: 9px 8px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  button:hover:not(:disabled) { background: #ffefcf; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.selected { background: #8a5a2b; color: #fff; border-color: #8a5a2b; }
+  .base-btn small { display: block; font-weight: 400; font-size: 12px; opacity: .85; margin-top: 2px; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; border: 1px solid rgba(0,0,0,.2); vertical-align: -1px; }
+  .amount-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #fffaf0;
+    border: 2px solid #ecd9b4;
+    border-radius: 14px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  .amount-label { font-weight: 900; min-width: 86px; }
+  .amount-value { font-size: 22px; font-weight: 900; min-width: 74px; text-align: center; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .primary { background: #2e6b34; border-color: #2e6b34; color: #fff; flex: 1; font-size: 17px; padding: 12px; }
+  .secondary { flex: 1; padding: 12px; }
+  .hint { font-size: 13px; color: #7a6248; line-height: 1.5; }
+  /* 結算彈窗 */
+  #settlementModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(40,25,10,.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 50;
+  }
+  #settlementModal.open { display: flex; }
+  .modal-box {
+    background: #fffaf0;
+    border-radius: 20px;
+    max-width: 440px;
+    width: 100%;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 18px 50px rgba(0,0,0,.3);
+  }
+  #settlementScore { font-size: 64px; font-weight: 900; line-height: 1; color: #8a5a2b; }
+  #settlementVerdict { font-size: 22px; font-weight: 900; margin: 6px 0; }
+  #settlementComment { font-size: 18px; line-height: 1.6; }
+  #settlementReason, #settlementMode { color: #7a6248; line-height: 1.6; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧋 第一人稱手搖飲店員模擬器 <span class="version">v3.0</span></h1>
+  <div class="stats" id="statsText">已出杯 0 杯｜平均 0 分</div>
+</header>
 
-  <div class="sec"><h4>🍵 茶底與特調（按住持續倒）</h4><div class="grid" id="teas"></div></div>
-  <div class="sec"><h4>🥛 鮮奶 / 檸檬 / 氣泡（按住持續倒）</h4><div class="grid" id="mixers"></div></div>
-  <div class="sec"><h4>🧋 配料與奶蓋（點一下加入）</h4><div class="grid g4" id="tops"></div></div>
-  <div class="sec"><h4>🍬 糖與冰（無上限・可隨時歸零）</h4>
-    <div class="step"><b id="sugarTxt"></b><button class="zero" id="s0">歸0</button><button id="sM">−</button><button id="sP">＋</button><button id="sP5">+5</button></div>
-    <div class="step"><b id="iceTxt"></b><button class="zero" id="i0">歸0</button><button id="iM">−</button><button id="iP">＋</button><button id="iP5">+5</button></div>
+<div id="statusBar" role="status" aria-live="polite"><span id="statusText">準備開店中…</span></div>
+
+<main>
+  <section class="card" aria-label="客人區">
+    <div class="customer-face" id="customerFace">🙂</div>
+    <div class="customer-name" id="customerName">客人</div>
+    <div class="speech" id="orderText">…</div>
+
+    <div class="counter">
+      <div class="cup" aria-label="你正在做的飲料">
+        <div id="cupFill"></div>
+        <div id="cupIce"></div>
+        <div id="cupToppings"></div>
+      </div>
+      <div id="drinkSummary">還沒選茶底</div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="secondary" id="changeCustomerBtn">🔄 換一位客人</button>
+      <button type="button" class="secondary" id="resetDrinkBtn">↩️ 重做這杯</button>
+    </div>
+    <p class="hint">換客人、評分進行中時按鈕會先鎖住，避免連點跳過客人或重複送出。</p>
+  </section>
+
+  <section class="card" aria-label="製作區">
+    <h2>1️⃣ 選茶底（共 10 種）</h2>
+    <div class="grid" id="baseGrid"></div>
+
+    <h2>2️⃣ 加配料（點一下加 1 份，可重複加）</h2>
+    <div class="grid" id="toppingGrid"></div>
+    <div class="actions">
+      <button type="button" id="clearToppingsBtn">清空配料</button>
+    </div>
+
+    <h2>3️⃣ 糖與冰塊（無上限，可隨時歸零）</h2>
+    <div class="amount-row">
+      <span class="amount-label">🍬 糖</span>
+      <button type="button" data-amount="sugar" data-delta="-1">−1</button>
+      <span class="amount-value" id="sugarValue">0 勺</span>
+      <button type="button" data-amount="sugar" data-delta="1">＋1</button>
+      <button type="button" data-amount="sugar" data-delta="5">＋5</button>
+      <button type="button" data-amount="sugar" data-reset="1">歸零</button>
+    </div>
+    <div class="amount-row">
+      <span class="amount-label">🧊 冰塊</span>
+      <button type="button" data-amount="ice" data-delta="-1">−1</button>
+      <span class="amount-value" id="iceValue">0 勺</span>
+      <button type="button" data-amount="ice" data-delta="1">＋1</button>
+      <button type="button" data-amount="ice" data-delta="5">＋5</button>
+      <button type="button" data-amount="ice" data-reset="1">歸零</button>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="primary" id="submitBtn">✅ 出杯，請客人評分</button>
+    </div>
+    <p class="hint">評分會送到後台 <code>/.netlify/functions/judge</code>；連不上時會自動改用離線評分，遊戲不會卡住。</p>
+  </section>
+</main>
+
+<!-- 結算彈窗：ID 請勿更改 -->
+<div id="settlementModal" role="dialog" aria-modal="true" aria-labelledby="settlementVerdict">
+  <div class="modal-box">
+    <div id="settlementScore">0</div>
+    <div id="settlementVerdict">結算中</div>
+    <p id="settlementComment"></p>
+    <p id="settlementReason"></p>
+    <p id="settlementMode"></p>
+    <div class="actions">
+      <button type="button" class="secondary" id="closeSettlementBtn">先看一下這杯</button>
+      <button type="button" class="primary" id="nextCustomerBtn">下一位客人 →</button>
+    </div>
   </div>
-  <div class="row"><button class="big" id="shakeBtn">🥶 用力搖晃！</button><button class="big" id="serveBtn">封膜出餐</button></div>
-  <div class="row" style="margin-top:6px"><button id="resetBtn" style="background:#2a211b">🗑️ 倒掉重做</button></div>
 </div>
 
-<div class="mask" id="errMask"><div class="modal"><h3 style="margin-top:0">⚠️ 門市評分系統連線異常</h3>
-  <p id="errTxt" style="-webkit-user-select:text;user-select:text;line-height:1.6"></p>
-  <div class="row"><button id="retry">重試</button><button id="offlineGrade">離線試算結算</button><button id="backBar">回吧台</button></div></div></div>
-
-<div class="mask" id="resMask"><div class="modal">
-  <div class="cvs"><canvas id="pCup" width="170" height="200"></canvas><canvas id="pRadar" width="200" height="200"></canvas></div>
-  <div style="text-align:center;margin-top:6px"><span class="badge" id="rBadge"></span></div>
-  <div id="rTitle"></div><div id="rTag"></div><div id="rCom"></div>
-  <div id="rScore"></div>
-  <div class="bar"><span>配比</span><i><u id="b0"></u></i><span id="v0"></span></div>
-  <div class="bar"><span>成品</span><i><u id="b1"></u></i><span id="v1"></span></div>
-  <div class="bar"><span>狀態</span><i><u id="b2"></u></i><span id="v2"></span></div>
-  <div class="bar"><span>手法</span><i><u id="b3"></u></i><span id="v3"></span></div>
-  <button id="nextBtn" class="big" style="width:100%;margin-top:10px;background:linear-gradient(#d9a441,#9a6b12);color:#1b1208">再來一杯（下一位客人）</button>
-</div></div>
-
 <script>
-const BASES = {
-  "紅茶": {c:"#7a2e10", a:.90, pot:"#8d4e2a"},
-  "綠茶": {c:"#d6b52c", a:.82, pot:"#b9a742"},
-  "四季春": {c:"#bdb843", a:.80, pot:"#9ca349"},
-  "烏龍": {c:"#b06a1a", a:.86, pot:"#9c6930"},
-  "冬瓜茶": {c:"#b85d19", a:.76, pot:"#c77938"},
-  "洛神花茶": {c:"#a8132d", a:.86, pot:"#94273c"},
-  "金萱茶": {c:"#e2c75a", a:.78, pot:"#cbb35c"},
-  "鐵觀音": {c:"#69300e", a:.92, pot:"#6e462c"},
-  "伯爵紅茶": {c:"#8c2b14", a:.90, pot:"#833927"},
-  "抹茶": {c:"#3b8c32", a:.96, pot:"#497542"},
-  "可可": {c:"#4a2718", a:.97, pot:"#593c2e"},
-  "芋頭鮮奶": {c:"#b99cd4", a:.97, pot:"#9d86b3"},
-  "黑糖鮮奶": {c:"#f3e6d0", a:.96, pot:"#c7a57b"},
-  "多多特調": {c:"#f2ebd9", a:.93, pot:"#dcd4c0"}
-};
-const MIXERS = {
-  "鮮奶": {c:"#f7ecd9", a:.96, pot:"#f4f2ee"},
-  "檸檬汁": {c:"#ede468", a:.75, pot:"#d6d16e"},
-  "氣泡水": {c:"#d6f2ff", a:.46, pot:"#b6d8e8"}
-};
-const ALL_LIQ = {...BASES, ...MIXERS};
-const TOPN = ["珍珠","椰果","布丁","檸檬片","仙草凍","愛玉","寒天","蘆薈","粉粿","粉條","芋圓","米麻糬","燕麥","芝士奶蓋"];
+"use strict";
 
-const OFFLINE_CUSTOMERS = [
-  {name:"趕上班的粉領族", style:"直球", order_text:"我要一杯多多綠，半糖少冰，不要加料，謝謝。", personality:"講話客氣有禮但節奏明快。", secret_preference:"綠茶與多多酸甜平衡、搖勻好喝。", appearance:{skin:"#f5d3b8",hairColor:"#3b2417",hairStyle:2,outfitStyle:2,outfitColor:"#d98a7c",eyeColor:"#241812",glasses:0}},
-  {name:"放學嘴饞的國中生", style:"直球", order_text:"給我一杯黑糖珍珠鮮奶，正常甜、正常冰，珍珠給我多一點。", personality:"活力滿滿、直率爽朗。", secret_preference:"黑糖鮮奶濃郁，珍珠至少兩份。", appearance:{skin:"#edc19c",hairColor:"#1f1916",hairStyle:0,outfitStyle:1,outfitColor:"#3d6b99",eyeColor:"#1e1510",glasses:0}},
-  {name:"品茶派的資深設計師", style:"直球", order_text:"一杯鐵觀音鮮奶茶，無糖少冰，加仙草凍。", personality:"講話簡潔有品味，不喜歡過甜。", secret_preference:"無糖、茶香厚實、加仙草凍。", appearance:{skin:"#edd0b5",hairColor:"#262326",hairStyle:3,outfitStyle:2,outfitColor:"#353842",eyeColor:"#201d24",glasses:2}},
-  {name:"極限挑戰系直播主", style:"奇葩整活", order_text:"我想挑戰極限，給我一杯純茶加 15 勺冰塊，糖完全不要，我要喝冰山茶。", personality:"亢奮又愛搞節目效果。", secret_preference:"純茶、糖=0、冰塊約15勺。", appearance:{skin:"#f2ccb0",hairColor:"#b83b2c",hairStyle:0,outfitStyle:1,outfitColor:"#2c2c38",eyeColor:"#241812",glasses:0}}
+/* ===== v3.0 茶底：只保留這 10 種，BASES / CUST_SYS / OFFLINE_CUSTOMERS 全部同步 ===== */
+const BASES = [
+  { name: "紅茶",     color: "#b94a2b", desc: "茶香醇厚" },
+  { name: "綠茶",     color: "#7fb069", desc: "清爽解膩" },
+  { name: "四季春",   color: "#a8c686", desc: "花香清雅" },
+  { name: "烏龍",     color: "#c98a3d", desc: "焙香回甘" },
+  { name: "冬瓜茶",   color: "#d9a441", desc: "古早甜香" },
+  { name: "洛神花茶", color: "#c21847", desc: "酸香醒腦" },
+  { name: "鐵觀音",   color: "#8a5a2b", desc: "厚實回甘" },
+  { name: "抹茶",     color: "#4e9a51", desc: "微苦濃郁" },
+  { name: "黑糖鮮奶", color: "#e0aa72", desc: "黑糖奶香" },
+  { name: "多多特調", color: "#f0d9a8", desc: "酸甜乳酸" }
 ];
 
-const $=id=>document.getElementById(id);
-const CAP=700, RATE=65, W=480, H=500, CUP={cx:240,top:300,bot:440,tw:110,bw:84};
-const cv=$("stage"), ctx=cv.getContext("2d"), pcv=$("pCup"), pc=pcv.getContext("2d");
-let cur, S, A, locked=false, lastC=-1, activePour=null, lastTs=0;
+const TOPPINGS = ["珍珠", "椰果", "布丁", "仙草凍", "愛玉", "寒天", "蘆薈", "粉粿", "芋圓", "芝士奶蓋"];
 
-const rnd=(a,b)=>a+Math.random()*(b-a);
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const hexRGB=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
-const rgb=(c,a=1)=>`rgba(${c.map(Math.round).join(",")},${a})`;
-const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
-function el(c,x,y,rx,ry){c.beginPath();c.ellipse(x,y,rx,ry,0,0,7)}
-function fit(){const d=Math.min(window.devicePixelRatio||1,2);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
-fit();
+/* 隨機生成客人時給 AI 的規則；茶底清單必須與 BASES 完全一致 */
+const CUST_SYS = `
+你是台灣手搖飲店的客人生成器，每次隨機生成一位客人。
+茶底只能從這 10 種裡面選，不可以出現其他茶底：
+紅茶、綠茶、四季春、烏龍、冬瓜茶、洛神花茶、鐵觀音、抹茶、黑糖鮮奶、多多特調。
+點單風格隨機三選一：
+1. 直球點單：直接講茶底名稱＋糖幾勺＋冰塊幾勺＋要不要加料。
+2. 條件點單：不講茶底名稱，只講情境、口感、清爽度、加料感覺和甜度冰塊暗示。
+3. 奇葩整活：利用糖和冰塊無上限出怪題目，例如 15 勺冰塊或 20 勺糖。
+糖和冰塊的勺數必須是 0 或正整數，沒有上限。
+只輸出 JSON，欄位固定為 name、order_text、personality、secret_preference，
+全部用繁體中文、口語自然，不要太生硬。
+`.trim();
 
-function sugarLabel(n){
-  if(n===0)return"無糖"; if(n===1)return"微糖"; if(n===2)return"少糖";
-  if(n===3)return"半糖"; if(n===4)return"七分糖"; if(n===5)return"全糖";
-  if(n<=9)return"超甜加糖"; if(n<=14)return"螞蟻人級"; if(n<=19)return"極限甜度";
-  return"人生跑馬燈級";
-}
-function iceLabel(n){
-  if(n===0)return"去冰"; if(n===1)return"微冰"; if(n===2)return"少冰";
-  if(n===3)return"半冰"; if(n===4)return"多冰"; if(n===5)return"正常冰";
-  if(n<=9)return"爆冰"; if(n<=14)return"滿杯冰山";
-  return"極地冰川級";
-}
+/* 離線熟客：連不上後台或隨機抽到熟客時使用；點單茶底同樣只用上面 10 種 */
+const OFFLINE_CUSTOMERS = [
+  {
+    name: "趕早八的大學生", face: "😵‍💫",
+    order_text: "快快快我要遲到了！給我紅茶，茶味重一點提神，糖 1 勺、冰塊 1 勺，不要加料，我要邊跑邊喝！",
+    personality: "講話超快很急躁，句子短、愛催人；做對會大喊救星，做錯會崩潰說要遲到了。",
+    secret_preference: "討厭加料，覺得會卡吸管浪費時間；茶不夠濃會覺得沒醒。",
+    expected: { base: "紅茶", sugar: [0, 2], ice: [0, 2], toppings: [] }
+  },
+  {
+    name: "剛跑完步的高中生", face: "🥵",
+    order_text: "剛打完球快熱死，給我洛神花茶，酸酸甜甜的，糖 2 勺、冰塊 4 勺，再加珍珠，我要東西可以咬！",
+    personality: "熱血直率、嗓門大；好喝會大聲稱讚，難喝會直接吐槽像藥水。",
+    secret_preference: "料太少會生氣；冰不夠多會覺得不解渴。",
+    expected: { base: "洛神花茶", sugar: [1, 3], ice: [3, 6], toppings: ["珍珠"] }
+  },
+  {
+    name: "挑剔的美食部落客", face: "🧐",
+    order_text: "我要鐵觀音，糖 1 勺、冰塊 1 勺，不要加料。我要喝的是焙火香跟尾韻，別讓配料搶戲。",
+    personality: "文謅謅又挑剔，愛講前調尾韻；滿意給專業好評，不滿意像在寫負評。",
+    secret_preference: "沒搖勻、甜度不均會扣大分；討厭假假的奶精味。",
+    expected: { base: "鐵觀音", sugar: [0, 1], ice: [0, 1], toppings: [] }
+  },
+  {
+    name: "喝無糖的健身教練", face: "💪",
+    order_text: "給我綠茶，完全不要糖，冰塊也不要。加寒天就好，低卡又有嚼勁，珍珠那種熱量炸彈不要來。",
+    personality: "嚴格直接，像在帶學員；做對點頭說很好，做錯會唸人這樣怎麼練身材。",
+    secret_preference: "喝到一點甜味就翻臉；討厭水水的稀釋感。",
+    expected: { base: "綠茶", sugar: [0, 0], ice: [0, 0], toppings: ["寒天"] }
+  },
+  {
+    name: "下午開會的上班族", face: "😩",
+    order_text: "下午還要開三小時的會，拜託給我黑糖鮮奶加珍珠，糖 2 勺、冰塊 2 勺，我需要被療癒。",
+    personality: "疲憊但有禮貌，帶點厭世幽默；好喝感動到像被救贖，難喝會嘆氣。",
+    secret_preference: "珍珠太硬會很失望；奶香太淡會覺得沒有療癒感。",
+    expected: { base: "黑糖鮮奶", sugar: [1, 3], ice: [1, 3], toppings: ["珍珠"] }
+  },
+  {
+    name: "養生的阿嬤", face: "👵",
+    order_text: "少年仔，給我冬瓜茶加仙草凍，糖 1 勺就好，冰塊不要，太冰傷胃，喝順順的就好。",
+    personality: "親切碎念，像自己家阿嬤；滿意一直誇乖，不滿意碎念年輕人不懂養生。",
+    secret_preference: "冰塊太多會生氣；喜歡古早味，討厭化學果香。",
+    expected: { base: "冬瓜茶", sugar: [0, 1], ice: [0, 0], toppings: ["仙草凍"] }
+  },
+  {
+    name: "糖分怪獸國中生", face: "🤩",
+    order_text: "我要多多特調，糖給我 6 勺、冰塊 3 勺，椰果跟布丁都加，甜到會跳起來那種！",
+    personality: "超活潑誇張，愛用驚嘆號；好喝興奮大叫，難喝誇張說人生無望。",
+    secret_preference: "料越多越好；不甜會嫌棄像在喝白開水。",
+    expected: { base: "多多特調", sugar: [5, 99], ice: [2, 5], toppings: ["椰果", "布丁"] }
+  },
+  {
+    name: "文青小說家", face: "📖",
+    order_text: "想要四季春，糖 1 勺、冰塊 1 勺，不要加料。花香要清雅，茶味慢慢在嘴裡散開就好。",
+    personality: "講話詩意緩慢，愛用比喻；滿意會寫成小詩，不滿意會憂鬱說靈感被毀了。",
+    secret_preference: "討厭香精味太重；太甜會覺得俗氣。",
+    expected: { base: "四季春", sugar: [0, 1], ice: [0, 2], toppings: [] }
+  },
+  {
+    name: "挑嘴的茶道老師傅", face: "🍵",
+    order_text: "給我烏龍，無糖、去冰，不加奶不加料。我要喝茶本身的回甘，不要搞花樣。",
+    personality: "沉穩嚴肅，像在教訓徒弟；滿意只淡淡點頭，不滿意會嚴厲批評糟蹋好茶。",
+    secret_preference: "冰太多會麻掉舌頭喝不出茶香；茶太淡太澀都看得出來。",
+    expected: { base: "烏龍", sugar: [0, 0], ice: [0, 0], toppings: [] }
+  },
+  {
+    name: "抹茶控研究生", face: "🎓",
+    order_text: "我要抹茶加芝士奶蓋，糖 2 勺、冰塊 2 勺。抹茶要微苦濃郁，不要甜到蓋掉茶味喔。",
+    personality: "認真分析型，講話像在寫論文；好喝會條列優點，難喝會條列缺點。",
+    secret_preference: "抹茶太淡會失望；奶蓋太鹹會扣分。",
+    expected: { base: "抹茶", sugar: [1, 3], ice: [1, 3], toppings: ["芝士奶蓋"] }
+  }
+];
 
-const fresh=()=>{
-  const tops={}; TOPN.forEach(k=>tops[k]=0);
-  return {layers:[],tops,sugar:0,ice:0,shake:0};
+/* ===== 狀態 ===== */
+let currentCustomer = null;
+let selectedBase = null;
+let toppingCounts = {};
+let sugar = 0;
+let ice = 0;
+let servedCount = 0;
+let totalScore = 0;
+let isChangingCustomer = false; // 換客人防連點鎖
+let isJudging = false;          // 評分防連點鎖
+let hasServedCurrent = false;   // 這位客人已結算，避免重複送出
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  statusBar: $("statusBar"), statusText: $("statusText"),
+  customerFace: $("customerFace"), customerName: $("customerName"), orderText: $("orderText"),
+  baseGrid: $("baseGrid"), toppingGrid: $("toppingGrid"),
+  sugarValue: $("sugarValue"), iceValue: $("iceValue"),
+  cupFill: $("cupFill"), cupIce: $("cupIce"), cupToppings: $("cupToppings"),
+  drinkSummary: $("drinkSummary"), statsText: $("statsText"),
+  changeCustomerBtn: $("changeCustomerBtn"), resetDrinkBtn: $("resetDrinkBtn"),
+  clearToppingsBtn: $("clearToppingsBtn"), submitBtn: $("submitBtn"),
+  settlementModal: $("settlementModal"), settlementScore: $("settlementScore"),
+  settlementVerdict: $("settlementVerdict"), settlementComment: $("settlementComment"),
+  settlementReason: $("settlementReason"), settlementMode: $("settlementMode"),
+  nextCustomerBtn: $("nextCustomerBtn"), closeSettlementBtn: $("closeSettlementBtn")
 };
-const tot=()=>S.layers.reduce((a,l)=>a+l.ml,0);
-function pour(k,ml){
-  ml=Math.min(ml,CAP-tot());
-  if(ml<=0)return;
-  const l=S.layers[S.layers.length-1];
-  if(l&&l.k===k)l.ml+=ml;else S.layers.push({k,ml});
-}
-const baseCol=k=>hexRGB(ALL_LIQ[k]?.c||"#c9a877");
-function avgCol(){
-  const T=tot();if(!T)return[210,200,190];
-  let r=[0,0,0];
-  S.layers.forEach(l=>{const c=baseCol(l.k);for(let i=0;i<3;i++)r[i]+=c[i]*l.ml/T});
-  return r;
+
+function setStatus(text, type) {
+  els.statusText.textContent = text;
+  els.statusBar.className = type || "";
 }
 
-function updateUI(){
-  const topsStr=TOPN.filter(k=>S.tops[k]>0).map(k=>`${k}×${S.tops[k]}`).join("、");
-  const liqStr=S.layers.map(l=>`${l.k} ${Math.round(l.ml)}ml`).join(" + ");
-  $("sugarTxt").textContent=`糖漿：${S.sugar} 下（${sugarLabel(S.sugar)}）`;
-  $("iceTxt").textContent=`冰塊：${S.ice} 勺（${iceLabel(S.ice)}）`;
-  if(!locked){
-    const parts=[];
-    if(liqStr)parts.push(liqStr);
-    if(topsStr)parts.push(`配料：${topsStr}`);
-    parts.push(`搖晃度 ${Math.round(S.shake)}%`);
-    $("stat").textContent=parts.join(" ｜ ") || "請開始調製飲料";
+function randomOf(list) { return list[Math.floor(Math.random() * list.length)]; }
+function randomInt(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+
+/* 隨機生成客人：熟客 / 直球 / 條件 / 奇葩整活，茶底一律從 BASES 抽 */
+function makeRandomCustomer() {
+  if (Math.random() < 0.45) return { ...randomOf(OFFLINE_CUSTOMERS) };
+
+  const base = randomOf(BASES);
+  const topping = Math.random() < 0.6 ? randomOf(TOPPINGS) : null;
+  const names = ["路過的學生", "下班的上班族", "逛街的情侶檔", "夜市攤販老闆", "送貨大哥", "剛下課的補習生", "遛狗的鄰居", "來台灣玩的觀光客"];
+  const faces = ["🙂", "😄", "🤔", "😋", "🥱", "😎", "🙃", "🤗"];
+  const style = randomOf(["direct", "condition", "extreme"]);
+  let sugarTarget, iceTarget, orderText;
+
+  if (style === "extreme") {
+    const extremeSugar = Math.random() < 0.5;
+    sugarTarget = extremeSugar ? randomInt(10, 20) : randomInt(0, 2);
+    iceTarget = extremeSugar ? randomInt(0, 3) : randomInt(10, 15);
+    orderText = extremeSugar
+      ? `我想挑戰極限！給我${base.name}，糖直接 ${sugarTarget} 勺、冰塊 ${iceTarget} 勺${topping ? "，再加" + topping : "，不要加料"}，看你敢不敢做！`
+      : `我想挑戰極限！給我${base.name}，冰塊直接 ${iceTarget} 勺、糖 ${sugarTarget} 勺${topping ? "，再加" + topping : "，不要加料"}，我要喝冰山茶！`;
+  } else if (style === "condition") {
+    sugarTarget = randomInt(0, 4);
+    iceTarget = randomInt(0, 4);
+    const sugarHint = sugarTarget === 0 ? "完全不要甜" : sugarTarget <= 1 ? "微微甜就好" : sugarTarget <= 3 ? "半糖左右" : "甜一點沒關係";
+    const iceHint = iceTarget === 0 ? "不要冰" : iceTarget <= 1 ? "冰塊一點點" : iceTarget <= 3 ? "冰塊正常" : "冰塊多一點";
+    orderText = `我想要${base.desc}的那種，${sugarHint}、${iceHint}${topping ? "，要有東西可以咬，口感豐富一點" : "，不要加料，喝純粹一點"}。`;
+  } else {
+    sugarTarget = randomInt(0, 5);
+    iceTarget = randomInt(0, 5);
+    orderText = `我要一杯${base.name}，糖 ${sugarTarget} 勺、冰塊 ${iceTarget} 勺${topping ? "，加" + topping : "，不要加料"}，謝謝！`;
   }
+
+  return {
+    name: randomOf(names),
+    face: randomOf(faces),
+    order_text: orderText,
+    personality: "一般台灣客人，講話口語自然；滿意會開心稱讚，不滿意會直接吐槽。",
+    secret_preference: `其實最在意${base.name}的${base.desc}有沒有做出來，糖和冰塊差太多會扣分。`,
+    expected: {
+      base: base.name,
+      sugar: [sugarTarget, sugarTarget],
+      ice: [iceTarget, iceTarget],
+      toppings: topping ? [topping] : []
+    }
+  };
 }
 
-function applyCustomer(c, sourceTag){
-  cur=c; S=fresh(); locked=false;
-  A={t:0, look:c.appearance||{skin:"#f5d3b8",hairColor:"#3b2417",hairStyle:2,outfitStyle:2,outfitColor:"#d98a7c",eyeColor:"#241812",glasses:0}, panel:false};
-  $("cname").textContent=cur.name;
-  $("ctag").textContent=sourceTag || (cur.style?`熟客・${cur.style}`:"熟客");
-  $("order").textContent="「"+cur.order_text+"」";
-  updateUI();
-}
-
-function pickOfflineCustomer(){
-  let i;
-  do{i=Math.floor(Math.random()*OFFLINE_CUSTOMERS.length)}while(i===lastC&&OFFLINE_CUSTOMERS.length>1);
-  lastC=i;
-  const c=OFFLINE_CUSTOMERS[i];
-  applyCustomer(c, `店內熟客・${c.style}`);
-}
-
-async function callJudge(systemInstruction, prompt, timeoutMs=18000){
-  const ctrl=new AbortController();
-  const tm=setTimeout(()=>ctrl.abort(), timeoutMs);
-  try{
-    const res=await fetch("/.netlify/functions/judge",{
-      method:"POST",
-      signal:ctrl.signal,
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        model:"gemini-3.5-flash-lite",
-        systemInstruction,
-        prompt
-      })
+/* ===== 畫面更新 ===== */
+function buildButtons() {
+  els.baseGrid.innerHTML = "";
+  BASES.forEach((base) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "base-btn";
+    btn.dataset.base = base.name;
+    btn.innerHTML = `<span class="swatch" style="background:${base.color}"></span>${base.name}<small>${base.desc}</small>`;
+    btn.addEventListener("click", () => {
+      if (isJudging || isChangingCustomer) return;
+      selectedBase = base;
+      updateDrink(`已選茶底：${base.name}（${base.desc}），接著加配料、調糖和冰塊吧。`);
     });
-    if(!res.ok){
-      const errText=await res.text().catch(()=>"");
-      throw new Error(`後端服務回應異常（${res.status}）${errText?"："+errText.slice(0,120):""}`);
+    els.baseGrid.appendChild(btn);
+  });
+
+  els.toppingGrid.innerHTML = "";
+  TOPPINGS.forEach((topping) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.topping = topping;
+    btn.textContent = topping;
+    btn.addEventListener("click", () => {
+      if (isJudging || isChangingCustomer) return;
+      toppingCounts[topping] = (toppingCounts[topping] || 0) + 1;
+      updateDrink(`已加 ${topping} × ${toppingCounts[topping]} 份。`);
+    });
+    els.toppingGrid.appendChild(btn);
+  });
+}
+
+function toppingList() {
+  return Object.entries(toppingCounts)
+    .filter(([, count]) => count > 0)
+    .map(([name, count]) => ({ name, count }));
+}
+
+function updateDrink(statusMessage) {
+  document.querySelectorAll("[data-base]").forEach((btn) => {
+    btn.classList.toggle("selected", !!selectedBase && btn.dataset.base === selectedBase.name);
+  });
+  document.querySelectorAll("[data-topping]").forEach((btn) => {
+    const count = toppingCounts[btn.dataset.topping] || 0;
+    btn.classList.toggle("selected", count > 0);
+    btn.textContent = count > 0 ? `${btn.dataset.topping} ×${count}` : btn.dataset.topping;
+  });
+
+  els.sugarValue.textContent = `${sugar} 勺`;
+  els.iceValue.textContent = `${ice} 勺`;
+
+  const toppings = toppingList();
+  els.cupFill.style.height = selectedBase ? "82%" : "0%";
+  els.cupFill.style.background = selectedBase ? selectedBase.color : "#ddd";
+  els.cupIce.textContent = "🧊".repeat(Math.min(ice, 12)) + (ice > 12 ? `…×${ice}` : "");
+  els.cupToppings.textContent = toppings.map((t) => `${t.name}×${t.count}`).join(" ");
+
+  els.drinkSummary.textContent = selectedBase
+    ? `${selectedBase.name}｜糖 ${sugar} 勺｜冰塊 ${ice} 勺｜${toppings.length ? toppings.map((t) => `${t.name}×${t.count}`).join("、") : "不加料"}`
+    : "還沒選茶底";
+
+  if (statusMessage) setStatus(statusMessage);
+  refreshButtons();
+}
+
+function refreshButtons() {
+  const locked = isChangingCustomer || isJudging;
+  els.changeCustomerBtn.disabled = locked;
+  els.resetDrinkBtn.disabled = locked;
+  els.clearToppingsBtn.disabled = locked;
+  els.submitBtn.disabled = locked || hasServedCurrent;
+  els.changeCustomerBtn.textContent = isChangingCustomer ? "⏳ 換客人中…" : "🔄 換一位客人";
+  els.submitBtn.textContent = isJudging
+    ? "⏳ 評分中，請稍候…"
+    : hasServedCurrent
+      ? "✅ 已結算，請換下一位客人"
+      : "✅ 出杯，請客人評分";
+}
+
+function resetDrink() {
+  selectedBase = null;
+  toppingCounts = {};
+  sugar = 0;
+  ice = 0;
+}
+
+/* 換客人：加鎖防連點，狀態提示講清楚進行到哪一步 */
+function changeCustomer(firstTime) {
+  if (isChangingCustomer || isJudging) return;
+  isChangingCustomer = true;
+  refreshButtons();
+  setStatus(firstTime ? "開店中，正在迎接第一位客人…" : "換客人中，上一位客人離開、下一位進門…");
+
+  const applyCustomer = () => {
+    currentCustomer = makeRandomCustomer();
+    hasServedCurrent = false;
+    resetDrink();
+    els.customerFace.textContent = currentCustomer.face || "🙂";
+    els.customerName.textContent = currentCustomer.name;
+    els.orderText.textContent = `「${currentCustomer.order_text}」`;
+    isChangingCustomer = false;
+    updateDrink(`新客人「${currentCustomer.name}」點好單了，先選茶底開始做吧！`);
+  };
+
+  if (firstTime) applyCustomer();
+  else setTimeout(applyCustomer, 450);
+}
+
+/* ===== 評分：後台 judge + 離線備援 ===== */
+function parseJsonPayload(payload) {
+  if (payload == null) throw new Error("後台沒有回傳資料");
+  if (typeof payload === "object") {
+    if (typeof payload.score !== "undefined") return payload;
+    for (const key of ["result", "data", "body"]) {
+      if (payload[key] != null) return parseJsonPayload(payload[key]);
     }
-    const data=await res.json();
-    if(typeof data?.text === "string") return data.text;
-    if(typeof data?.reply === "string") return data.reply;
-    if(typeof data?.choices?.[0]?.message?.content === "string") return data.choices[0].message.content;
-    if(typeof data?.candidates?.[0]?.content?.parts?.[0]?.text === "string") return data.candidates[0].content?.parts?.[0]?.text;
-    if(data && typeof data === "object" && (typeof data.score === "number" || data.total_score !== undefined || (data.name && data.order_text))){
-      return data;
+    return payload;
+  }
+  const text = String(payload).replace(/```json/gi, "").replace(/```/g, "").trim();
+  try {
+    return parseJsonPayload(JSON.parse(text));
+  } catch {
+    const match = text.match(/\{[\s\S]*\}/);
+    if (match) return JSON.parse(match[0]);
+    throw new Error("後台回傳的不是 JSON");
+  }
+}
+
+async function callJudge(customer, drink) {
+  const res = await fetch("/.netlify/functions/judge", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      customer: {
+        name: customer.name,
+        order_text: customer.order_text,
+        personality: customer.personality,
+        secret_preference: customer.secret_preference
+      },
+      drink
+    })
+  });
+  const rawText = await res.text();
+  if (!res.ok) throw new Error(`後台評分失敗（${res.status}）`);
+  const result = parseJsonPayload(rawText);
+  return normalizeResult(result, false);
+}
+
+function normalizeResult(result, offline) {
+  const score = Math.max(0, Math.min(100, Math.round(Number(result.score) || 0)));
+  const verdict = result.verdict || (score >= 90 ? "非常滿意" : score >= 70 ? "不錯" : score >= 50 ? "普通" : score >= 30 ? "不滿意" : "很生氣");
+  return {
+    score,
+    verdict,
+    comment: result.comment || "嗯……這杯我喝完了。",
+    reason: result.reason || "",
+    offline: !!offline
+  };
+}
+
+/* 連不上後台時的離線評分：照客人期望的茶底/糖/冰/配料給分 */
+function offlineJudge(customer, drink) {
+  const exp = customer.expected || {};
+  let score = 0;
+  const notes = [];
+
+  if (drink.base === exp.base) { score += 40; notes.push("茶底選對了"); }
+  else notes.push(`茶底不對，客人想要的是${exp.base || "別的"}`);
+
+  const amountScore = (value, range, label) => {
+    if (!range) return 20;
+    if (value >= range[0] && value <= range[1]) { notes.push(`${label}剛剛好`); return 20; }
+    const diff = value < range[0] ? range[0] - value : value - range[1];
+    notes.push(`${label}${value < range[0] ? "太少" : "太多"}`);
+    return Math.max(0, 20 - diff * 4);
+  };
+  score += amountScore(drink.sugar, exp.sugar, "糖");
+  score += amountScore(drink.ice, exp.ice, "冰塊");
+
+  const wanted = exp.toppings || [];
+  const got = drink.toppings.map((t) => t.name);
+  const hit = wanted.filter((t) => got.includes(t)).length;
+  const extra = got.filter((t) => !wanted.includes(t)).length;
+  if (wanted.length === 0 && got.length === 0) { score += 20; notes.push("沒亂加料，很好"); }
+  else {
+    score += Math.max(0, Math.round((hit / Math.max(wanted.length, 1)) * 20) - extra * 5);
+    notes.push(hit === wanted.length && extra === 0 ? "配料完全正確" : "配料有點出入");
+  }
+
+  score = Math.max(0, Math.min(100, score));
+  const comment = score >= 90 ? "哇，這杯完全就是我要的，太懂我了！"
+    : score >= 70 ? "不錯耶，喝起來很順，下次還會來。"
+    : score >= 50 ? "嗯……還可以啦，但跟我想的有點不一樣。"
+    : score >= 30 ? "這杯不太對吧？我剛剛不是這樣點的。"
+    : "這杯我真的不行，完全喝不下去。";
+
+  return normalizeResult({ score, comment, reason: notes.join("；") + "。" }, true);
+}
+
+async function submitDrink() {
+  if (isJudging || isChangingCustomer || hasServedCurrent) return;
+  if (!selectedBase) {
+    setStatus("⚠️ 還沒選茶底喔，先從 10 種茶底裡選一種再出杯。", "warn");
+    return;
+  }
+
+  const drink = {
+    base: selectedBase.name,
+    toppings: toppingList(),
+    sugar,
+    ice,
+    description: els.drinkSummary.textContent
+  };
+
+  isJudging = true;
+  refreshButtons();
+  setStatus(`出杯完成！「${currentCustomer.name}」正在喝，評分中請稍候…`);
+
+  let result;
+  try {
+    result = await callJudge(currentCustomer, drink);
+  } catch (error) {
+    result = offlineJudge(currentCustomer, drink);
+    setStatus("⚠️ 連不上後台評分，已自動改用離線評分，遊戲照常進行。", "warn");
+  }
+
+  isJudging = false;
+  hasServedCurrent = true;
+  servedCount += 1;
+  totalScore += result.score;
+  els.statsText.textContent = `已出杯 ${servedCount} 杯｜平均 ${Math.round(totalScore / servedCount)} 分`;
+
+  els.settlementScore.textContent = result.score;
+  els.settlementVerdict.textContent = result.verdict;
+  els.settlementComment.textContent = `「${result.comment}」`;
+  els.settlementReason.textContent = result.reason;
+  els.settlementMode.textContent = result.offline ? "（離線評分）" : "（AI 評分）";
+  els.settlementModal.classList.add("open");
+  if (!result.offline) setStatus(`結算完成：${result.score} 分（${result.verdict}）。`, result.score >= 70 ? "good" : "");
+  refreshButtons();
+}
+
+/* ===== 事件 ===== */
+document.querySelectorAll("[data-amount]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (isJudging || isChangingCustomer) return;
+    const key = btn.dataset.amount;
+    if (btn.dataset.reset) {
+      if (key === "sugar") sugar = 0; else ice = 0;
+      updateDrink(key === "sugar" ? "糖已歸零，可以重新加。" : "冰塊已歸零，可以重新加。");
+      return;
     }
-    throw new Error("後端沒有回傳可解析的結果。");
-  }catch(e){
-    if(e.name==="AbortError") throw new Error("評分連線逾時，客人等得有點久，請再試一次。");
-    throw e;
-  }finally{
-    clearTimeout(tm);
-  }
-}
-
-function parseJsonPayload(raw){
-  if(raw && typeof raw === "object") return raw;
-  const cleaned=String(raw||"").replace(/```json|```/gi,"").trim();
-  const m=cleaned.match(/\{[\s\S]*\}/);
-  if(!m) throw new Error("回傳內容格式異常，無法解析為 JSON。");
-  return JSON.parse(m[0]);
-}
-
-const CUST_SYS=`你是《第一人稱手搖飲店員模擬器》的隨機客人生成器。請創造一位鮮活的台灣手搖飲店客人。
-店內可選材料如下：
-- 茶底/特調：紅茶、綠茶、四季春、烏龍、冬瓜茶、洛神花茶、金萱茶、鐵觀音、伯爵紅茶、抹茶、可可、芋頭鮮奶、黑糖鮮奶、多多特調
-- 混搭：鮮奶、檸檬汁、氣泡水
-- 配料：珍珠、椰果、布丁、檸檬片、仙草凍、愛玉、寒天、蘆薈、粉粿、粉條、芋圓、米麻糬、燕麥、芝士奶蓋
-- 糖度與冰塊：無上限（0代表去冰/無糖，一般為0~5，奇葩測試可要求10、15、20勺等）
-只回傳純JSON：{"name":"","style":"直球 或 條件 或 奇葩整活","order_text":"","personality":"","secret_preference":""}`;
-
-async function nextCustomerFlow(){
-  if(locked)return;
-  locked=true;
-  $("swapBtn").disabled=true; $("serveBtn").disabled=true;
-  $("cname").textContent="歡迎光臨！"; $("ctag").textContent="迎賓中…";
-  $("order").textContent="（新客人正推開門看著菜單…）";
-  $("stat").textContent="正在迎接下一位客人…";
-  try{
-    const styles=["直球點單","條件點單","奇葩整活或極限測試點單"];
-    const pick=styles[Math.floor(Math.random()*styles.length)];
-    const raw=await callJudge(CUST_SYS, `本次請生成【${pick}】類型的客人，隨機種子：${Date.now()%100000}`, 12000);
-    const j=parseJsonPayload(raw);
-    if(!j.name||!j.order_text)throw new Error("客人欄位不完整");
-    applyCustomer({
-      name:String(j.name).slice(0,20),
-      style:String(j.style||"隨機"),
-      order_text:String(j.order_text),
-      personality:String(j.personality||"隨和自然"),
-      secret_preference:String(j.secret_preference||"重視點單準確度與搖勻口感")
-    }, `✨ 隨機來客・${String(j.style||"隨機")}`);
-    $("stat").textContent="新客人已點單！";
-  }catch(_){
-    pickOfflineCustomer();
-    $("stat").textContent="（已由店內熟客名單接待下一位）";
-  }finally{
-    locked=false;
-    $("swapBtn").disabled=false; $("serveBtn").disabled=false;
-  }
-}
-
-function drawStage(){
-  ctx.clearRect(0,0,W,H);
-  let g=ctx.createLinearGradient(0,0,0,260);
-  g.addColorStop(0,"#1c130e"); g.addColorStop(1,"#2c1e15");
-  ctx.fillStyle=g; ctx.fillRect(0,0,W,260);
-  ctx.fillStyle="#4a2f1d"; ctx.fillRect(0,260,W,H-260);
-  ctx.fillStyle="#d8cfc0"; ctx.fillRect(0,246,W,16);
-
-  const L=A.look, bob=Math.sin(A.t*2)*2;
-  ctx.save(); ctx.translate(0,bob);
-  ctx.fillStyle=L.outfitColor;
-  ctx.beginPath(); ctx.moveTo(155,246); ctx.quadraticCurveTo(180,185,240,182); ctx.quadraticCurveTo(300,185,325,246); ctx.closePath(); ctx.fill();
-  ctx.fillStyle=L.skin;
-  ctx.beginPath(); ctx.roundRect(222,152,36,40,10); ctx.fill();
-  el(ctx,240,115,38,44); ctx.fill();
-  ctx.fillStyle=L.hairColor;
-  el(ctx,240,86,40,22); ctx.fill();
-  ctx.fillStyle=L.eyeColor;
-  el(ctx,225,114,4,4); ctx.fill(); el(ctx,255,114,4,4); ctx.fill();
-  ctx.strokeStyle="#5c2c22"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(240,128,9,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
-  ctx.restore();
-
-  const fillRatio=clamp(tot()/CAP,0,1);
-  const cupH=CUP.bot-CUP.top;
-  const liqH=cupH*fillRatio;
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(CUP.cx-CUP.tw/2,CUP.top);
-  ctx.lineTo(CUP.cx+CUP.tw/2,CUP.top);
-  ctx.lineTo(CUP.cx+CUP.bw/2,CUP.bot);
-  ctx.lineTo(CUP.cx-CUP.bw/2,CUP.bot);
-  ctx.closePath();
-  ctx.fillStyle="rgba(255,255,255,.08)"; ctx.fill();
-  ctx.clip();
-
-  let curY=CUP.bot;
-  for(const l of S.layers){
-    const h=cupH*(l.ml/CAP);
-    const col=S.shake>=50?avgCol():baseCol(l.k);
-    ctx.fillStyle=rgb(col, ALL_LIQ[l.k]?.a ?? .88);
-    ctx.fillRect(CUP.cx-CUP.tw, curY-h, CUP.tw*2, h+1);
-    curY-=h;
-  }
-
-  const iceCount=Math.min(S.ice,25);
-  for(let i=0;i<iceCount;i++){
-    const ix=CUP.cx+((i*37)%76)-38;
-    const iy=CUP.bot-14-((i*23)%Math.max(24,Math.floor(liqH)||60));
-    ctx.fillStyle="rgba(215,245,255,.55)";
-    ctx.beginPath(); ctx.roundRect(ix,iy,14,12,3); ctx.fill();
-  }
-  ctx.restore();
-
-  ctx.strokeStyle="#f3e6d3"; ctx.lineWidth=2.5;
-  ctx.beginPath();
-  ctx.moveTo(CUP.cx-CUP.tw/2,CUP.top);
-  ctx.lineTo(CUP.cx+CUP.tw/2,CUP.top);
-  ctx.lineTo(CUP.cx+CUP.bw/2,CUP.bot);
-  ctx.lineTo(CUP.cx-CUP.bw/2,CUP.bot);
-  ctx.closePath(); ctx.stroke();
-}
-
-function drawPreviewCup(){
-  pc.clearRect(0,0,170,200);
-  pc.strokeStyle="#f3e6d3"; pc.lineWidth=2;
-  pc.beginPath(); pc.moveTo(45,40); pc.lineTo(125,40); pc.lineTo(112,175); pc.lineTo(58,175); pc.closePath(); pc.stroke();
-  const ratio=clamp(tot()/CAP,0,1);
-  if(ratio>0){
-    const h=125*ratio;
-    pc.fillStyle=rgb(avgCol(),.9);
-    pc.fillRect(58,170-h,54,h);
-  }
-  pc.fillStyle="#f5c26b"; pc.font="bold 12px sans-serif"; pc.textAlign="center";
-  pc.fillText(`${Math.round(tot())}ml / 糖${S.sugar} / 冰${S.ice}`,85,194);
-}
-
-function frame(ts){
-  if(!lastTs)lastTs=ts;
-  const dt=Math.min(.05,(ts-lastTs)/1000);
-  lastTs=ts;
-  A.t+=dt;
-  if(activePour && !locked){
-    pour(activePour, RATE*dt);
-    updateUI();
-  }
-  drawStage();
-  requestAnimationFrame(frame);
-}
-
-function bindHoldPour(btn, key){
-  const start=e=>{e.preventDefault();if(locked)return;activePour=key;btn.classList.add("hold");};
-  const stop=()=>{activePour=null;btn.classList.remove("hold");};
-  btn.addEventListener("pointerdown",start);
-  btn.addEventListener("pointerup",stop);
-  btn.addEventListener("pointerleave",stop);
-  btn.addEventListener("pointercancel",stop);
-}
-
-Object.keys(BASES).forEach(k=>{const b=document.createElement("button");b.textContent=k;bindHoldPour(b,k);$("teas").appendChild(b)});
-Object.keys(MIXERS).forEach(k=>{const b=document.createElement("button");b.textContent=k;bindHoldPour(b,k);$("mixers").appendChild(b)});
-TOPN.forEach(k=>{
-  const b=document.createElement("button");b.textContent=k;
-  b.onclick=()=>{if(locked)return;S.tops[k]=(S.tops[k]||0)+1;updateUI();};
-  $("tops").appendChild(b);
+    const delta = Number(btn.dataset.delta) || 0;
+    if (key === "sugar") sugar = Math.max(0, sugar + delta);
+    else ice = Math.max(0, ice + delta);
+    updateDrink(key === "sugar" ? `糖現在 ${sugar} 勺（無上限）。` : `冰塊現在 ${ice} 勺（無上限）。`);
+  });
 });
 
-$("s0").onclick=()=>{if(!locked){S.sugar=0;updateUI()}};
-$("sM").onclick=()=>{if(!locked){S.sugar=Math.max(0,S.sugar-1);updateUI()}};
-$("sP").onclick=()=>{if(!locked){S.sugar+=1;updateUI()}};
-$("sP5").onclick=()=>{if(!locked){S.sugar+=5;updateUI()}};
-$("i0").onclick=()=>{if(!locked){S.ice=0;updateUI()}};
-$("iM").onclick=()=>{if(!locked){S.ice=Math.max(0,S.ice-1);updateUI()}};
-$("iP").onclick=()=>{if(!locked){S.ice+=1;updateUI()}};
-$("iP5").onclick=()=>{if(!locked){S.ice+=5;updateUI()}};
-$("shakeBtn").onclick=()=>{if(!locked){S.shake=clamp(S.shake+25,0,100);updateUI()}};
-$("resetBtn").onclick=()=>{if(!locked){S=fresh();updateUI()}};
-$("swapBtn").onclick=nextCustomerFlow;
+els.clearToppingsBtn.addEventListener("click", () => {
+  if (isJudging || isChangingCustomer) return;
+  toppingCounts = {};
+  updateDrink("配料已清空，可以重新加。");
+});
 
-function toRarity(score){
-  if(score>=92)return"UR";
-  if(score>=82)return"SSR";
-  if(score>=70)return"SR";
-  if(score>=55)return"R";
-  return"N";
-}
+els.resetDrinkBtn.addEventListener("click", () => {
+  if (isJudging || isChangingCustomer) return;
+  resetDrink();
+  updateDrink("這杯已重做，茶底、配料、糖和冰塊都歸零了。");
+});
 
-function localFallbackGrade(){
-  const hasDrink=tot()>0||S.ice>0||S.sugar>0||Object.values(S.tops).some(v=>v>0);
-  const total=hasDrink?72:35;
-  return{
-    total,
-    rar:toRarity(total),
-    title:hasDrink?"誠意試算特調":"空白杯子",
-    tag:`離線試算・${cur.style||"熟客"}`,
-    comment:hasDrink?"這杯我先試喝看看，整體風味算有到位！":"咦？杯子裡好像還沒裝好東西耶……",
-    stats:[28,21,14,9],
-    radar:[clamp(S.sugar*10,10,95),60,75,clamp(S.ice*10,15,95),clamp(Math.round(tot()/7),20,95)]
-  };
-}
+els.changeCustomerBtn.addEventListener("click", () => changeCustomer(false));
+els.submitBtn.addEventListener("click", submitDrink);
 
-async function finishServeWithResult(r){
-  drawPreviewCup();
-  radar(r.radar);
-  $("rBadge").textContent=r.rar;
-  $("rBadge").style.background=RAR[r.rar]||RAR.R;
-  $("rTitle").textContent=r.title;
-  $("rTag").textContent=r.tag;
-  $("rCom").textContent=cur.name+"：「"+r.comment+"」";
-  const mx=[40,30,20,10];
-  for(let i=0;i<4;i++){
-    $("b"+i).style.width="0";
-    $("v"+i).textContent=r.stats[i]+" /"+mx[i];
-  }
-  $("rScore").innerHTML="0<small> 分</small>";
-  $("resMask").classList.add("show");
-  setTimeout(()=>{
-    for(let i=0;i<4;i++)$("b"+i).style.width=clamp(r.stats[i]/mx[i]*100,0,100)+"%";
-  },80);
-  const t0=performance.now();
-  (function cnt(){
-    const p=Math.min(1,(performance.now()-t0)/1000);
-    $("rScore").innerHTML=Math.round(r.total*ease(p))+"<small> 分</small>";
-    if(p<1)requestAnimationFrame(cnt);
-  })();
-}
+els.closeSettlementBtn.addEventListener("click", () => {
+  els.settlementModal.classList.remove("open");
+  setStatus("已結算這杯，準備好就按「換一位客人」迎接下一位。");
+});
 
-async function serve(){
-  if(locked)return;
-  locked=true;
-  $("stat").textContent="封膜完成，客人正在品嚐…";
-  const drinkSummary={
-    layers:S.layers,
-    totalMl:Math.round(tot()),
-    toppings:Object.fromEntries(Object.entries(S.tops).filter(([,v])=>v>0)),
-    sugarPumps:S.sugar,
-    sugarLabel:sugarLabel(S.sugar),
-    iceScoops:S.ice,
-    iceLabel:iceLabel(S.ice),
-    shakePercent:Math.round(S.shake)
-  };
-  const sys=`你是台灣手搖飲店評分系統。請根據客人點單與玩家飲料回傳純JSON：
-{"score":85,"verdict":"不錯","comment":"一到兩句口語評語","reason":"一句話說明給分原因"}
-verdict 只能是：非常滿意、不錯、普通、不滿意、很生氣。`;
-  const userPrompt=`客人稱呼：${cur.name}
-點單：${cur.order_text}
-個性：${cur.personality||""}
-隱藏偏好：${cur.secret_preference||""}
-飲料內容：${JSON.stringify(drinkSummary)}`;
-  try{
-    const raw=await callJudge(sys, userPrompt, 18000);
-    const j=parseJsonPayload(raw);
-    const score=clamp(Math.round(Number(j.score)??75),0,100);
-    const verdict=j.verdict||(score>=90?"非常滿意":score>=70?"不錯":score>=50?"普通":score>=30?"不滿意":"很生氣");
-    const comment=j.comment||"這杯我喝完了！";
-    const reason=j.reason||"已依點單完成評價。";
-    await finishServeWithResult({
-      total:score,
-      rar:toRarity(score),
-      title:verdict,
-      tag:reason,
-      comment,
-      stats:[
-        Math.round(score*0.4),
-        Math.round(score*0.3),
-        Math.round(score*0.2),
-        Math.round(score*0.1)
-      ],
-      radar:[clamp(S.sugar*10,15,95),65,75,clamp(S.ice*10,15,95),clamp(Math.round(tot()/7),20,95)]
-    });
-  }catch(err){
-    $("errTxt").textContent="無法取得雲端評分結果（"+(err?.message||"未知錯誤")+"）。你可以按「重試」，或使用「離線試算結算」先看本杯成果！";
-    $("errMask").classList.add("show");
-  }
-}
+els.nextCustomerBtn.addEventListener("click", () => {
+  els.settlementModal.classList.remove("open");
+  changeCustomer(false);
+});
 
-$("serveBtn").onclick=serve;
-$("retry").onclick=()=>{$("errMask").classList.remove("show");locked=false;serve()};
-$("offlineGrade").onclick=async()=>{$("errMask").classList.remove("show");$("stat").textContent="使用離線試算評分中…";await finishServeWithResult(localFallbackGrade())};
-$("backBar").onclick=()=>{$("errMask").classList.remove("show");locked=false;$("stat").textContent="已回到吧台"};
-
-const RAR={
-  UR:"linear-gradient(135deg,#fff3b0,#f5b800,#c47d00)",
-  SSR:"linear-gradient(135deg,#f0d6ff,#b05cff,#6a2fc2)",
-  SR:"linear-gradient(135deg,#cfe8ff,#4aa3ff,#1f5fb8)",
-  R:"linear-gradient(135deg,#d6ffd9,#4cc46a,#1f7d3a)",
-  N:"linear-gradient(135deg,#ddd,#999,#666)"
-};
-function radar(vals){
-  const r=$("pRadar").getContext("2d"), cx=100, cy=105, R=62, names=["甜度","酸度","茶感","冰涼","濃郁"];
-  r.clearRect(0,0,200,200);
-  const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+Math.cos(a)*R*v,cy+Math.sin(a)*R*v]};
-  r.strokeStyle="rgba(255,220,150,.3)"; r.lineWidth=1;
-  [.25,.5,.75,1].forEach(q=>{r.beginPath();for(let i=0;i<5;i++){const[x,y]=pt(i,q);i?r.lineTo(x,y):r.moveTo(x,y)}r.closePath();r.stroke()});
-  for(let i=0;i<5;i++){const[x,y]=pt(i,1);r.beginPath();r.moveTo(cx,cy);r.lineTo(x,y);r.stroke()}
-  r.beginPath(); vals.forEach((v,i)=>{const[x,y]=pt(i,v/100);i?r.lineTo(x,y):r.moveTo(x,y)}); r.closePath();
-  r.fillStyle="rgba(240,180,41,.4)"; r.fill(); r.strokeStyle="#f0b429"; r.lineWidth=2; r.stroke();
-  r.fillStyle="#f3e6d3"; r.font="12px sans-serif"; r.textAlign="center"; r.textBaseline="middle";
-  names.forEach((n,i)=>{const[x,y]=pt(i,1.22);r.fillText(n+" "+Math.round(vals[i]),x,y)});
-}
-$("nextBtn").onclick=()=>{
-  $("resMask").classList.remove("show");
-  locked=false;
-  nextCustomerFlow();
-};
-
-pickOfflineCustomer();
-requestAnimationFrame(frame);
+/* ===== 開店 ===== */
+buildButtons();
+changeCustomer(true);
 </script>
-  <!-- ===== 暖色木質吧台主題（只改視覺；貼在 </body> 之前，整段原樣貼上即可）===== -->
-<style id="bar-theme">
-body{background:#140c07 repeating-linear-gradient(90deg,rgba(255,200,130,.025) 0 2px,transparent 2px 46px);color:#f6e7c8}
-.say{background:linear-gradient(#3a2415,#2a1a0f);border:1px solid #9a7240;box-shadow:0 4px 14px #000a,inset 0 1px 0 #ffd89a30;color:#f6e7c8}
-.say b{color:#f3c15d}.ctag{background:#4a2f1b;color:#f0d6a4;border-color:#8a6538}
-button{background:linear-gradient(#80583a,#4b2f1b);border:1px solid #c9a24a;color:#fbeccb;box-shadow:0 2px 0 #1d0f06,inset 0 1px 0 #ffe4b030;text-shadow:0 1px 0 #0006}
-button:active,button.hold{background:linear-gradient(#a37244,#6b4527);box-shadow:inset 0 2px 4px #0008;transform:translateY(2px)}
-.step .zero{background:#33210f;color:#d9bf8c;border-color:#7a5a30}
-#shakeBtn{background:linear-gradient(#c98348,#8a4c22);border-color:#f0b878}
-#serveBtn{background:linear-gradient(#f3cb68,#b9801a);color:#2a1604;border-color:#ffe49a;text-shadow:0 1px 0 #fff6}
-#stage{border:3px solid #7a5230;border-radius:16px;box-shadow:0 8px 24px #000b,0 0 0 1px #c9a24a55,inset 0 0 30px #0008}
-.stat{color:#f3c15d}
-.sec{background:linear-gradient(#2c1b0f,#21140b);border:1px solid #6a4a2a;box-shadow:inset 0 1px 0 #ffd89a18}
-.sec h4{color:#e2c48e}
-.modal{background:linear-gradient(#2e1c10,#1d1109);border:2px solid #c9a24a;box-shadow:0 0 30px #c9a24a44,0 10px 40px #000}
-#rTitle{color:#ffe3a3;text-shadow:0 2px 8px #c9a24a66}#rTag{color:#d9bf8c}
-#rCom{background:#3a2517;border:1px solid #6a4a2a;color:#f6e7c8}
-.badge{box-shadow:0 0 18px #ffd86a88,inset 0 1px 0 #fff9;border:2px solid #fff5c8}
-.bar i{height:12px;background:#24150b;box-shadow:inset 0 2px 4px #000a}
-.bar i u{background:linear-gradient(90deg,#d9921f,#ffe38a);box-shadow:0 0 8px #f0b42988}
-</style>
-<script>
-/* ===== 視覺覆寫：只重新定義 drawStage / drawPreviewCup，不碰任何遊戲邏輯 ===== */
-const TH={lt:0,ls:0,e:0,ph:0,pp:0,pk:"紅茶",seen:[]};
-const TH_TOP={珍珠:["b","#1d120d",6],椰果:["c","rgba(250,250,240,.88)",5],布丁:["p"],檸檬片:["l"],仙草凍:["c","#1b1b1b",5],愛玉:["c","rgba(255,236,150,.8)",5],寒天:["s","rgba(255,255,255,.75)",6],蘆薈:["c","rgba(190,235,190,.85)",5],粉粿:["c","#f3c84b",5],粉條:["s","#f5f0e0",8],芋圓:["b","#9b86a8",6],米麻糬:["c","#fbf7ee",6],燕麥:["g","#e8dcc0",2]};
-function thRR(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
-function thBG(c){
-  let g=c.createLinearGradient(0,0,0,250);g.addColorStop(0,"#1a100a");g.addColorStop(1,"#3a2417");c.fillStyle=g;c.fillRect(0,0,W,250);
-  c.lineWidth=2;for(let x=0;x<=W;x+=60){c.strokeStyle="rgba(0,0,0,.3)";c.beginPath();c.moveTo(x,0);c.lineTo(x,250);c.stroke();c.strokeStyle="rgba(255,200,130,.05)";c.beginPath();c.moveTo(x+2,0);c.lineTo(x+2,250);c.stroke()}
-  [[40,"#b3123a"],[85,"#d6b52c"],[135,"#6fa83a"],[350,"#c98a2b"],[400,"#7a2e10"],[440,"#c9aee0"]].forEach(([x,col])=>{c.globalAlpha=.6;c.fillStyle=col;thRR(c,x-14,42,28,28,6);c.fill();c.globalAlpha=1;c.fillStyle="#8a6538";c.fillRect(x-9,36,18,7)});
-  c.fillStyle="#5e3b21";c.fillRect(0,70,W,6);c.fillStyle="rgba(0,0,0,.35)";c.fillRect(0,76,W,5);
-  [110,370].forEach(x=>{g=c.createRadialGradient(x,26,4,x,26,130);g.addColorStop(0,"rgba(255,196,110,.34)");g.addColorStop(1,"rgba(255,196,110,0)");c.fillStyle=g;c.fillRect(x-130,0,260,200);
-    c.fillStyle="#c9a24a";c.fillRect(x-1,0,2,12);c.beginPath();c.moveTo(x-16,26);c.lineTo(x+16,26);c.lineTo(x+8,12);c.lineTo(x-8,12);c.fill();c.fillStyle="#ffe2a0";el(c,x,28,8,3);c.fill()});
-}
-function thCounter(c){
-  let g=c.createLinearGradient(0,258,0,H);g.addColorStop(0,"#6b4426");g.addColorStop(1,"#26160c");c.fillStyle=g;c.fillRect(0,258,W,H-258);
-  c.strokeStyle="rgba(0,0,0,.3)";c.lineWidth=2;for(let x=0;x<=W;x+=80){c.beginPath();c.moveTo(x,268);c.lineTo(x,H);c.stroke()}
-  g=c.createLinearGradient(0,246,0,264);g.addColorStop(0,"#f6f1ea");g.addColorStop(1,"#a39b90");c.fillStyle=g;c.fillRect(0,246,W,18);
-  c.strokeStyle="rgba(110,110,125,.35)";c.lineWidth=1;c.beginPath();c.moveTo(30,250);c.lineTo(100,262);c.moveTo(210,248);c.lineTo(260,263);c.moveTo(330,249);c.lineTo(410,261);c.stroke();
-  c.fillStyle="#c9a24a";c.fillRect(0,264,W,3);
-}
-function thCustomer(c){
-  const L=A.look,t=A.t,talk=t<4;
-  c.save();c.translate(0,Math.sin(t*2)*2);
-  if(L.hairStyle===2||L.hairStyle===3){c.fillStyle=L.hairColor;thRR(c,196,70,88,L.hairStyle===2?118:70,34);c.fill()}
-  c.fillStyle=L.outfitColor;c.beginPath();c.moveTo(135,262);c.quadraticCurveTo(145,186,240,180);c.quadraticCurveTo(335,186,345,262);c.fill();
-  if(L.outfitStyle===2){c.fillStyle="rgba(255,255,255,.85)";c.beginPath();c.moveTo(222,184);c.lineTo(240,214);c.lineTo(258,184);c.lineTo(250,181);c.lineTo(240,196);c.lineTo(230,181);c.fill()}
-  else{c.fillStyle="rgba(0,0,0,.18)";c.beginPath();c.ellipse(240,184,22,9,0,0,Math.PI);c.fill()}
-  c.fillStyle=L.skin;thRR(c,223,150,34,38,10);c.fill();
-  c.save();c.translate(240,150);c.rotate(talk?Math.sin(t*1.5)*.06:0);c.translate(-240,-150);
-  c.fillStyle=L.skin;el(c,240,112,38,44);c.fill();el(c,201,114,5,8);c.fill();el(c,279,114,5,8);c.fill();
-  c.fillStyle=L.hairColor;c.beginPath();c.ellipse(240,100,41,38,0,Math.PI,2*Math.PI);c.fill();
-  if(L.hairStyle===3){el(c,240,58,14,14);c.fill()}
-  c.beginPath();c.moveTo(199,100);c.quadraticCurveTo(220,84,246,98);c.quadraticCurveTo(262,92,281,100);c.lineTo(281,92);c.lineTo(199,92);c.fill();
-  const bl=(t%3.6)<.12;
-  [-1,1].forEach(s=>{const x=240+s*15;
-    if(bl){c.strokeStyle="#222";c.lineWidth=2;c.beginPath();c.moveTo(x-5,114);c.lineTo(x+5,114);c.stroke()}
-    else{c.fillStyle="#fff";el(c,x,114,6,6.5);c.fill();c.fillStyle=L.eyeColor;el(c,x,114.5,4,5);c.fill();c.fillStyle="#fff";el(c,x+1.5,112.5,1.4,1.4);c.fill()}});
-  if(L.glasses){c.strokeStyle="#c9a24a";c.lineWidth=2;[-1,1].forEach(s=>{el(c,240+s*15,114,10,9);c.stroke()});c.beginPath();c.moveTo(247,114);c.lineTo(233,114);c.stroke()}
-  c.fillStyle="rgba(255,120,120,.25)";el(c,214,128,6,4);c.fill();el(c,266,128,6,4);c.fill();
-  c.strokeStyle="#7a2430";c.fillStyle="#7a2430";c.lineWidth=2.3;
-  if(talk){el(c,240,137,6,2+Math.abs(Math.sin(t*12))*5);c.fill()}else{c.beginPath();c.arc(240,131,9,.2*Math.PI,.8*Math.PI);c.stroke()}
-  c.restore();c.restore();
-}
-function thCupPath(c){const{cx,top,bot,tw,bw}=CUP;c.beginPath();c.moveTo(cx-tw/2,top);c.lineTo(cx+tw/2,top);c.lineTo(cx+bw/2,bot);c.lineTo(cx-bw/2,bot);c.closePath()}
-function thPieces(){const a=[];TOPN.forEach(k=>{if(k==="芝士奶蓋")return;for(let i=0;i<Math.min(S.tops[k]||0,8);i++)a.push(k)});return a.slice(0,42)}
-function thPiece(c,k,x,y){const d=TH_TOP[k];c.save();c.translate(x,y);c.fillStyle=d[1]||"#fff";
-  if(d[0]==="b"){el(c,0,0,d[2],d[2]);c.fill();c.fillStyle="rgba(255,255,255,.45)";el(c,-2,-2,1.6,1.6);c.fill()}
-  else if(d[0]==="c"){thRR(c,-d[2],-d[2],d[2]*2,d[2]*2,2);c.fill()}
-  else if(d[0]==="s"){c.fillRect(-d[2],-2.5,d[2]*2,5)}
-  else if(d[0]==="g"){for(let i=0;i<4;i++){el(c,(i-1.5)*3,(i%2)*3-1,2.2,1.4);c.fill()}}
-  else if(d[0]==="p"){c.fillStyle="#f6d36b";c.fillRect(-7,-5,14,10);c.fillStyle="#8a5320";c.fillRect(-7,-5,14,3)}
-  else{c.fillStyle="#f7e15a";el(c,0,0,9,9);c.fill();c.strokeStyle="#fff7b0";c.lineWidth=1;for(let i=0;i<4;i++){c.beginPath();c.moveTo(0,0);c.lineTo(8*Math.cos(i*Math.PI/2),8*Math.sin(i*Math.PI/2));c.stroke()}}
-  c.restore()}
-function thCup(c){
-  const{cx,top,bot,tw,bw}=CUP,HH=bot-top,T=tot(),f=clamp(T/CAP,0,1),sy=bot-HH*f,wAt=y=>tw+(bw-tw)*(y-top)/HH;
-  c.save();thCupPath(c);c.fillStyle="rgba(255,255,255,.07)";c.fill();c.save();c.clip();
-  if(T>0){
-    const avg=avgCol(),m=clamp(S.shake/60,0,1),g=c.createLinearGradient(0,sy,0,bot);let cum=0;const st=[];
-    S.layers.forEach(l=>{const w=l.ml/T,p=1-(cum+l.ml/2)/T,b=baseCol(l.k),col=rgb(b.map((v,i)=>v+(avg[i]-v)*m),ALL_LIQ[l.k]?.a??.88),hw=w*.5*(1-m);cum+=l.ml;st.push([clamp(p-hw,0,1),col],[clamp(p+hw,0,1),col])});
-    st.reverse().forEach(([p,col])=>g.addColorStop(p,col));
-    c.fillStyle=g;c.fillRect(cx-tw,sy,tw*2,bot-sy+2);
-    c.fillStyle="rgba(255,255,255,.28)";el(c,cx,sy,wAt(sy)/2,3);c.fill();
-    const fo=S.tops["芝士奶蓋"]||0;if(fo>0){const th=Math.min(26,10+fo*6);c.fillStyle="rgba(255,252,240,.97)";c.fillRect(cx-tw,sy-th,tw*2,th+1);c.fillStyle="#fff";el(c,cx,sy-th,wAt(sy-th)/2,3);c.fill()}
-  }
-  const ps=thPieces();if(TH.seen.length>ps.length)TH.seen.length=ps.length;
-  ps.forEach((k,n)=>{if(TH.seen[n]==null)TH.seen[n]=A.t;const p=clamp((A.t-TH.seen[n])/.35,0,1),row=Math.floor(n/6),col=n%6;
-    thPiece(c,k,cx+(col-2.5)*11+(row%2)*5,bot-8-row*9-(1-p)*(1-p)*90)});
-  for(let i=0;i<Math.min(S.ice,25);i++){const row=Math.floor(i/5),y=Math.max(top-4,Math.min(bot-13,sy-8)-row*12)+Math.sin(A.t*1.6+i)*2,x=cx+((i*37)%64)-32+Math.sin(A.t*.9+i)*2;
-    c.save();c.translate(x,y);c.rotate(Math.sin(A.t+i)*.1);c.fillStyle="rgba(215,240,255,.55)";c.strokeStyle="rgba(255,255,255,.85)";c.lineWidth=1.2;thRR(c,-8,-8,16,16,4);c.fill();c.stroke();c.fillStyle="rgba(255,255,255,.55)";c.fillRect(-5,-5,6,2);c.restore()}
-  c.restore();
-  thCupPath(c);c.strokeStyle="rgba(255,255,255,.65)";c.lineWidth=2.5;c.stroke();
-  c.fillStyle="rgba(255,255,255,.2)";c.beginPath();c.moveTo(cx-tw/2+8,top+6);c.lineTo(cx-tw/2+17,top+6);c.lineTo(cx-bw/2+15,bot-6);c.lineTo(cx-bw/2+8,bot-6);c.fill();
-  c.strokeStyle="rgba(255,255,255,.5)";c.lineWidth=1.5;el(c,cx,top,tw/2,5);c.stroke();
-  c.fillStyle="rgba(255,240,210,.7)";c.font="9px sans-serif";c.textAlign="left";[[.5,"350"],[1,"700"]].forEach(([q,t])=>{const y=bot-HH*q+(q===1?7:0),x=cx+wAt(y)/2;c.fillRect(x-10,y,10,1.5);c.fillText(t,x+3,y+3)});
-  c.restore();
-}
-function thPot(c,pp){
-  const px=285,py=268+(1-pp)*150,a=-.55*pp,col=ALL_LIQ[TH.pk]?.pot||"#c9a877",cs=Math.cos(a),sn=Math.sin(a);
-  c.save();c.translate(px,py);c.rotate(a);c.fillStyle=col;c.strokeStyle=col;el(c,0,0,30,22);c.fill();
-  c.beginPath();c.moveTo(-24,-4);c.lineTo(-41,-13);c.lineTo(-36,-2);c.fill();
-  c.fillStyle="rgba(0,0,0,.22)";el(c,0,-20,14,6);c.fill();el(c,0,-27,4,4);c.fill();
-  c.lineWidth=5;c.beginPath();c.arc(34,0,12,-1.2,1.2);c.stroke();c.fillStyle="rgba(255,255,255,.3)";el(c,-10,-6,6,10);c.fill();c.restore();
-  return{spout:[px-39*cs+11*sn,py-39*sn-11*cs],handle:[px+32*cs+4*sn,py+32*sn-4*cs]};
-}
-function thShaker(c,cy,al){c.save();c.globalAlpha=al;
-  let g=c.createLinearGradient(205,0,275,0);g.addColorStop(0,"#7d8590");g.addColorStop(.35,"#f1f4f7");g.addColorStop(.7,"#aab1ba");g.addColorStop(1,"#606771");c.fillStyle=g;
-  c.beginPath();c.moveTo(208,cy-44);c.lineTo(272,cy-44);c.lineTo(262,cy+48);c.lineTo(218,cy+48);c.closePath();c.fill();
-  c.beginPath();c.moveTo(214,cy-44);c.lineTo(266,cy-44);c.lineTo(254,cy-68);c.lineTo(226,cy-68);c.closePath();c.fill();
-  c.fillStyle="#9aa2ac";el(c,240,cy-74,10,8);c.fill();c.fillStyle="rgba(0,0,0,.18)";c.fillRect(208,cy-46,64,4);c.restore()}
-function thArm(c,p,sx){c.lineCap="round";c.strokeStyle="#efe6d6";c.lineWidth=46;c.beginPath();c.moveTo(sx,H+60);c.lineTo(p[0],p[1]+10);c.stroke();
-  c.strokeStyle="#d6c8b0";c.lineWidth=3;c.beginPath();c.moveTo(p[0]-23,p[1]+22);c.lineTo(p[0]+23,p[1]+22);c.stroke();
-  c.fillStyle="#f0c9a4";el(c,p[0],p[1],19,16);c.fill();for(let i=0;i<4;i++){el(c,p[0]-13+i*9,p[1]-9,5,8);c.fill()}el(c,p[0]+16,p[1]+2,6,10);c.fill()}
-function drawStage(){
-  const c=ctx,dt=clamp(A.t-TH.lt,0,.05);TH.lt=A.t;
-  if(S.shake>TH.ls)TH.e=Math.min(1.5,TH.e+.8);TH.ls=S.shake;
-  TH.e=Math.max(0,TH.e-dt*.9);TH.ph+=dt*(11+TH.e*7);
-  const pouring=!!activePour&&!locked&&tot()<CAP-.05;if(pouring)TH.pk=activePour;
-  TH.pp+=((pouring?1:0)-TH.pp)*Math.min(1,dt*10);
-  const sk=clamp(TH.e*3,0,1),sh=372+Math.sin(TH.ph)*(16+10*TH.e);
-  c.clearRect(0,0,W,H);thBG(c);thCustomer(c);thCounter(c);
-  if(sk<.5)thCup(c);
-  let hl=[130,468+Math.sin(A.t*2)*3],hr=[350,468+Math.sin(A.t*2+1)*3];
-  if(TH.pp>.02){const o=thPot(c,TH.pp);hr=o.handle;
-    if(pouring){const f=clamp(tot()/CAP,0,1),sy=CUP.bot-(CUP.bot-CUP.top)*f,[sx,y0]=o.spout;
-      c.strokeStyle=rgb(baseCol(TH.pk),.9);c.lineWidth=5;c.lineCap="round";c.beginPath();
-      for(let y=y0;y<=sy;y+=5){const x=sx+Math.sin(y*.3+A.t*30)*1.2;y===y0?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();
-      c.fillStyle="rgba(255,255,255,.3)";el(c,sx,sy,10,2.5);c.fill()}}
-  if(sk>.05){for(let k=3;k>=1;k--)thShaker(c,372+Math.sin(TH.ph-k*.4)*(16+10*TH.e),.12*sk);thShaker(c,sh,sk);hl=[203,sh+12];hr=[277,sh+12]}
-  thArm(c,hl,70);thArm(c,hr,410);
-}
-function drawPreviewCup(){
-  pc.clearRect(0,0,170,200);pc.save();pc.translate(-203,-335);pc.scale(1.2,1.2);thCup(pc);pc.restore();
-  pc.fillStyle="#f3c15d";pc.font="bold 12px sans-serif";pc.textAlign="center";pc.fillText(`${Math.round(tot())}ml / 糖${S.sugar} / 冰${S.ice}`,85,194);
-}
-</script>
-
-</body></html>
+</body>
+</html>
